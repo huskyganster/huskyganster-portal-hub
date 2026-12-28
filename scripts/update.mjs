@@ -34,14 +34,29 @@ const jobs = [
   ...[`channel_id=${site.channelId}`, top(site.channelId), ...site.playlists.map(p => `playlist_id=${p.id}`)].map(q => [q, pool]),
   ...[`channel_id=${site.gamingId}`, top(site.gamingId)].map(q => [q, games])
 ];
-const results = await Promise.all(jobs.map(async ([q, into]) => {
-  try {
-    const r = await fetch(`https://www.youtube.com/feeds/videos.xml?${q}`, { signal: AbortSignal.timeout(20000) });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return [parseFeed(await r.text()), into];
-  } catch (err) { console.warn(`Skipped ${q}: ${err.message}`); return null; }
-}));
-const good = results.filter(Boolean);
+// YouTube turns away bursts of requests, so ask for one list at a time and come back later for the refused ones.
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const results = [], ROUNDS = 8, stopAt = Date.now() + 5 * 60000; // five minutes at most
+let todo = jobs;
+for (let round = 1; todo.length && round <= ROUNDS && Date.now() < stopAt; round++) {
+  if (round > 1) await wait(round * 5000);
+  const refused = [];
+  for (const [q, into] of todo) {
+    if (Date.now() > stopAt) { refused.push([q, into]); continue; }
+    try {
+      const r = await fetch(`https://www.youtube.com/feeds/videos.xml?${q}`, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      results.push([parseFeed(await r.text()), into]);
+    } catch {
+      refused.push([q, into]);
+    }
+    await wait(700);
+  }
+  console.log(`Round ${round}: ${todo.length - refused.length} of ${todo.length} lists read`);
+  todo = refused;
+}
+for (const [q] of todo) console.warn(`Skipped ${q}: YouTube kept refusing it. Its old data was kept.`);
+const good = results;
 if (!good.length) { console.error("No feed could be read. The old data was kept."); process.exit(1); }
 for (const [list, into] of good) for (const v of list) {
   const old = into.get(v.id);
