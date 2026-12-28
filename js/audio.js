@@ -1,4 +1,4 @@
-// v3.1.0  Every sound here is synthesised in the browser. No samples, no copyrighted audio.
+// v3.2.0  Every sound here is synthesised in the browser. No samples, no copyrighted audio.
 (() => {
   const HG = globalThis.HG;
   const RATE = 44100;
@@ -79,6 +79,7 @@
     stomp: [.3, (c, o) => { tone(c, o, { type: "square", f: 300, to: 70, d: .16, g: .22, lp: 1800 }); noise(c, o, { d: .1, f: 500, g: .6 }); }],
     hurt: [.7, (c, o) => { tone(c, o, { type: "triangle", f: 440, to: 110, d: .5, g: .35 }); tone(c, o, { type: "square", f: 330, to: 82, t: .05, d: .45, g: .1, lp: 1200 }); }],
     win: [2.2, (c, o) => [60, 63, 67, 70, 75, 79].forEach((n, i) => { tone(c, o, { type: "triangle", f: hz(n + 12), t: i * .11, d: 1.4, g: .16 }); tone(c, o, { f: hz(n + 24), t: i * .11, d: .8, g: .06 }); })],
+    pop: [.2, (c, o) => { tone(c, o, { f: 380, to: 1250, d: .09, g: .3 }); noise(c, o, { d: .04, f: 2600, g: .25 }); }],
     tick: [.06, (c, o) => tone(c, o, { type: "square", f: 660, to: 440, d: .05, g: .12 })],
     on: [.16, (c, o) => { tone(c, o, { type: "square", f: 330, d: .06, g: .12 }); tone(c, o, { type: "square", f: 495, t: .06, d: .09, g: .12 }); }],
     off: [.16, (c, o) => { tone(c, o, { type: "square", f: 495, d: .06, g: .12 }); tone(c, o, { type: "square", f: 330, t: .06, d: .09, g: .12 }); }]
@@ -137,22 +138,70 @@
     v.buffer = b; return v;
   }
   // Renders one pass plus its tail, then folds the tail onto the start so the loop has no gap.
-  async function layer(name) {
-    const n = LEN * MRATE, c = new OfflineAudioContext(2, n + TAIL * MRATE, MRATE), mix = c.createGain(), clear = c.createGain(), wash = c.createGain();
-    clear.gain.value = .55; wash.gain.value = .75; mix.connect(clear).connect(c.destination); mix.connect(hall(c)).connect(wash).connect(c.destination);
-    LAYERS[name](c, mix);
+  async function layer(name) { return loop(LAYERS[name], LEN, .55, .75); }
+  async function loop(paint, sec, dryness, washing) {
+    const n = Math.round(sec * MRATE), c = new OfflineAudioContext(2, n + TAIL * MRATE, MRATE), mix = c.createGain(), clear = c.createGain(), wash = c.createGain();
+    clear.gain.value = dryness; wash.gain.value = washing; mix.connect(clear).connect(c.destination); mix.connect(hall(c)).connect(wash).connect(c.destination);
+    paint(c, mix);
     const full = await c.startRendering(), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: MRATE });
     for (let ch = 0; ch < 2; ch++) { const x = full.getChannelData(ch), y = out.getChannelData(ch); y.set(x.subarray(0, n)); for (let i = n; i < x.length; i++) y[i - n] += x[i]; }
     return out;
   }
+  /* ---- instruments for js/scores.js ---- */
+  const KIT = {
+    tone, noise, hz,
+    pad(c, o, notes, t, d, g, lp) { notes.forEach((n, j) => [-6, 6].forEach(cents => { tone(c, o, { type: "sawtooth", f: hz(n), t, d, a: Math.min(1.2, d * .3), g, lp }).detune.value = cents + j; })); },
+    keys(c, o, n, t, d, g) { tone(c, o, { f: hz(n), t, d, a: .008, g }); tone(c, o, { type: "triangle", f: hz(n), t, d: d * .6, a: .006, g: g * .4, lp: 1800 }); tone(c, o, { f: hz(n) * 4, t, d: .12, g: g * .12 }); },
+    box(c, o, n, t, g) { tone(c, o, { f: hz(n), t, d: 1.9, a: .003, g }); tone(c, o, { f: hz(n) * 3, t, d: .5, a: .002, g: g * .22 }); tone(c, o, { f: hz(n) * 5.4, t, d: .14, a: .002, g: g * .1 }); },
+    pluck(c, o, n, t, g) { tone(c, o, { type: "triangle", f: hz(n), t, d: .32, a: .003, g }); tone(c, o, { type: "square", f: hz(n), t, d: .1, a: .002, g: g * .25, lp: 2400 }); },
+    bass(c, o, n, t, d, g) { tone(c, o, { f: hz(n), t, d, a: .01, g }); tone(c, o, { type: "triangle", f: hz(n), t, d: d * .8, a: .01, g: g * .4, lp: 500 }); },
+    saw(c, o, n, t, d, g, lp) { [-5, 5].forEach(cents => { tone(c, o, { type: "sawtooth", f: hz(n), t, d, a: .01, g: g * .6, lp }).detune.value = cents; }); },
+    chip(c, o, n, t, d, g, lp) { tone(c, o, { type: "square", f: hz(n), t, d, a: .003, g, lp }); },
+    kick(c, o, t, g) { tone(c, o, { f: 118, to: 42, t, d: .3, g }); },
+    snare(c, o, t, g) { noise(c, o, { t, d: .16, f: 1900, q: .7, g }); tone(c, o, { type: "triangle", f: 210, to: 130, t, d: .1, g: g * .6 }); },
+    hat(c, o, t, g) { noise(c, o, { t, type: "highpass", d: .045, f: 7000, g }); },
+    wind(c, o, sec, g) { const n = Math.round(sec * MRATE), b = c.createBuffer(1, n, MRATE), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI * 3) ** 2; const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 560; f.Q.value = .8; v.gain.value = g; s.connect(f).connect(v).connect(o); s.start(); },
+    dust(c, o, sec) { const n = Math.round(sec * MRATE), b = c.createBuffer(1, n, MRATE), y = b.getChannelData(0); for (let i = 0; i < sec * 1.6; i++) { const p = Math.random() * (n - 60) | 0, g = .006 + Math.random() * .02; for (let k = 0; k < 50; k++) y[p + k] = (Math.random() * 2 - 1) * g * (1 - k / 50); } const s = c.createBufferSource(); s.buffer = b; s.connect(o); s.start(); }
+  };
+  // Every extra track is brought to the same loudness, so rooms and levels never jump in volume.
+  const LOUD = .055, made = {};
+  function track(id) {
+    return made[id] ||= (async () => {
+      const m = HG.SCORES[id], b = 60 / m.bpm, sec = m.bars * m.per * b;
+      const base = await loop((c, o) => m.base(KIT, c, o, b), sec, .9, m.wash), lead = await loop((c, o) => m.lead(KIT, c, o, b), sec, .9, m.wash);
+      const x = base.getChannelData(0), y = lead.getChannelData(0); let sum = 0, peak = 0, p = 0, q = 0;
+      for (let i = 0; i < x.length; i++) { p += x[i] * x[i]; q += y[i] * y[i]; }
+      const tuneUp = (m.tune ?? .55) * Math.sqrt(p / q); // the melody sits just under the backing
+      for (let i = 0; i < x.length; i++) { const v = x[i] + y[i] * tuneUp; sum += v * v; peak = Math.max(peak, Math.abs(v)); }
+      return { base, lead, sec, tuneUp, gain: Math.min(LOUD / Math.sqrt(sum / x.length), .6 / peak) };
+    })().catch(err => { delete made[id]; throw err; });
+  }
+  /* ---- scenes: which track is playing. null is the site's own music. ---- */
+  let wanted = null, playing = null, mainBus, mixLead = 1, mixRate = 1;
+  const fade = (p, to, t) => p.setTargetAtTime(to, ctx.currentTime, t);
+  async function scene(id) {
+    if (!ctx || wanted === id) return; wanted = id; mixLead = mixRate = 1;
+    let t = null;
+    if (id) { try { t = await track(id); } catch (err) { console.warn("Track unavailable:", err); } if (wanted !== id) return; }
+    const old = playing; playing = null;
+    if (old) { fade(old.bus.gain, 0, .5); old.src.forEach(s => s.stop(ctx.currentTime + 3)); setTimeout(() => old.bus.disconnect(), 3400); }
+    if (mainBus) fade(mainBus.gain, t ? 0 : 1, .5);
+    if (!t) return;
+    const bus = ctx.createGain(), lead = ctx.createGain(), at = ctx.currentTime + .06; bus.gain.value = 0; lead.gain.value = mixLead * t.tuneUp; lead.connect(bus); bus.connect(band); fade(bus.gain, t.gain, .5);
+    playing = { id, bus, lead, at, sec: t.sec, gain: t.gain, tuneUp: t.tuneUp, src: [[t.base, bus], [t.lead, lead]].map(([buffer, to]) => { const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.playbackRate.value = mixRate; s.connect(to); s.start(at); return s; }) };
+  }
+  // How loud the melody is and how fast the track runs, for sleepy rooms and tall trees.
+  function mix(lead, rate = 1) { if (lead === mixLead && rate === mixRate) return; mixLead = lead; mixRate = rate; if (playing) { fade(playing.lead.gain, lead * playing.tuneUp, .6); playing.src.forEach(s => fade(s.playbackRate, rate, .6)); } }
+  function dip() { if (!playing) return; const g = playing.bus.gain, n = ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(playing.gain * .25, n, .08); g.setTargetAtTime(playing.gain, n + 1.6, .5); }
+
   let src = [], tune, ducked = false;
   const volume = (t = .6) => band.gain.setTargetAtTime(ducked ? 0 : 1.25 * curve(HG.settings.music), ctx.currentTime, t);
   async function music() {
     boot();
-    tune = ctx.createGain(); tune.connect(band); applyMode(); follow();
+    mainBus = ctx.createGain(); mainBus.gain.value = playing ? 0 : 1; mainBus.connect(band); tune = ctx.createGain(); tune.connect(mainBus); applyMode(); follow();
     let began;
     // The pads start the moment they are ready; the melody joins in step.
-    await Promise.all([["base", band], ["lead", tune]].map(async ([name, to]) => {
+    await Promise.all([["base", mainBus], ["lead", tune]].map(async ([name, to]) => {
       const buffer = await layer(name); began ??= ctx.currentTime + .05;
       const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.playbackRate.value = rate(); s.connect(to);
       const at = Math.max(began, ctx.currentTime + .05); s.start(at, (at - began) % LEN);
@@ -185,10 +234,14 @@
   HG.audio = {
     play, applyMode, setMuted, get muted() { return muted; },
     get state() { return { ctx: ctx?.state, layers: src.length, volume: band?.gain.value, sfx: fxBus?.gain.value }; },
-    layer, // lets tests inspect the music
+    layer, track, // let tests inspect the music
+    scene, mix, dip, prepare(id) { if (ctx) track(id).catch(() => {}); },
+    get scene_() { return playing && { id: playing.id, bus: playing.bus.gain.value, lead: playing.lead.gain.value, main: mainBus?.gain.value }; },
+    // Seconds into the running track, or null.
+    clock(id) { return playing?.id === id && ctx.state === "running" ? Math.max(0, ctx.currentTime - playing.at) : null; },
     levels() { if (ctx) { volume(.08); fxBus.gain.setTargetAtTime(curve(HG.settings.sfx), ctx.currentTime, .03); } },
     duck(on) { ducked = on; if (ctx) volume(on ? .15 : .8); }
   };
   if (globalThis.AudioContext) music().catch(err => console.warn("Music unavailable:", err));
-  else HG.audio.play = async () => {};
+  else Object.assign(HG.audio, { play: async () => {}, scene() {}, prepare() {} });
 })();

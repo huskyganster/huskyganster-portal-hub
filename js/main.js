@@ -1,4 +1,4 @@
-// v3.1.0  Portal -> hall of doors -> rooms. Builds each view from data/ and wires up sound and effects.
+// v3.2.0  Portal -> hall of doors -> rooms. Builds each view from data/ and wires up sound and effects.
 (() => {
   const HG = globalThis.HG, site = globalThis.HG_SITE, { videos, games = [] } = globalThis.HG_VIDEOS;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -19,6 +19,7 @@
     discord:  { name: "Discord",  parent: "doors",   icon: "chat", scene: "chat",   wood: DARK,   fx: "embers" },
     about:    { name: "About me", parent: "doors",   icon: "love", scene: "den",    wood: PURPLE, fx: "petals" },
     linktree: { name: "Linktree", parent: "doors",   icon: "tree", scene: "husky",  wood: RED,    fx: "hearts" },
+    bedroom:  { name: "Aurora's room", sign: "Aurora", parent: "doors", icon: "wrench", scene: "snow", wood: ["#8d5450", "#6b3a40"], fx: "petals", small: true },
     music:    { name: "Music",    parent: "youtube", icon: "disc", scene: "vinyl",  wood: PURPLE, fx: "petals" },
     gaming:   { name: "Gaming",   parent: "youtube", icon: "pad",  scene: "gate",   wood: PLUM,   fx: "glitch" }
   };
@@ -36,6 +37,7 @@
     note: ["....XXXXXX", "....XXXXXX", "....X....X", "....X....X", "....X....X", "....X....X", "..ooX..ooX", ".oooX.oooX", ".oooX.oooX", "..oo...oo."],
     pad: ["..........", "..........", ".XXXXXXXX.", "XXoXXXXoXX", "XoooXXoXoX", "XXoXXXXoXX", "XXXXXXXXXX", "XXX....XXX", "XX......XX", ".........."],
     bell: ["....XX....", "...XXXX...", "..XXXXXX..", "..XXXXXX..", "..XXXXXX..", "..XXXXXX..", ".XXXXXXXX.", ".XXXXXXXX.", "..........", "....oo...."],
+    wrench: [".XX....XX.", ".XX....XX.", ".XXX..XXX.", "..XXXXXX..", "...XooX...", "....XX....", "....XX....", "....XX....", "....XX....", "....XX...."],
     tree: ["....XX....", "...XXXX...", "..XXXXXX..", "...XXXX...", "..XXXXXX..", ".XXXXXXXX.", "..XXXXXX..", ".XXXXXXXX.", "....oo....", "....oo...."]
   };
   const iconTag = id => `<canvas width="10" height="10" data-icon="${esc(id)}" aria-hidden="true"></canvas>`;
@@ -73,7 +75,7 @@
   $("#games").innerHTML = wall(games.toSorted(most));
   $("#linklist").innerHTML = site.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${iconTag(l.icon)}<span><b>${esc(l.title)}</b><small>${esc(l.note)}</small></span></a></li>`).join("");
   $("#playlist-grid").innerHTML = site.playlists.map(p => { const v = Object.values(songs.get(p.song)?.made ?? {}).sort(most)[0]; return `<li><a class="vid" href="https://www.youtube.com/playlist?list=${esc(p.id)}" target="_blank" rel="noopener">${v ? thumb(v.id) : ""}<b>${esc(p.song)}</b><small>${esc(p.artist)}</small></a></li>`; }).join("");
-  const doorTag = ([id, r]) => `<a class="door" href="#${id}" data-door="${id}"><canvas aria-hidden="true"></canvas><b>${r.name}</b></a>`;
+  const doorTag = ([id, r]) => `<a class="door${r.small ? " small" : ""}" href="#${id}" data-door="${id}"${r.sign ? ` aria-label="${r.name}"` : ""}><canvas aria-hidden="true"></canvas><b>${r.sign ?? r.name}</b></a>`;
   for (const [hall, box] of [["doors", "#door-list"], ["youtube", "#youtube-doors"]]) $(box).innerHTML = Object.entries(ROOMS).filter(([, r]) => r.parent === hall).map(doorTag).join("");
   $("#more").innerHTML = Object.entries(ROOMS).filter(([, r]) => !r.hall).map(([id, r]) => `<a href="#${id}" data-go="${id}">${iconTag(r.icon)}${r.name}</a>`).join("");
   $$("[data-icon]").forEach(cv => HG.anims.pixel(cv.getContext("2d"), ICONS[cv.dataset.icon] ?? ICONS.play, { X: "#d9a191", o: "#c23a63" }, 0, 0, 1));
@@ -159,7 +161,7 @@
   function arrive(id, mine) {
     if (mine !== trip) return; // the visitor went somewhere else meanwhile
     go(id);
-    if (ROOMS[id]) setTimeout(() => { if (at === id) { if (HG.calm) return; HG.vfx[ROOMS[id].fx](); } }, 450);
+    if (ROOMS[id]) setTimeout(() => { if (at === id) { if (HG.calm) return; HG.vfx[ROOMS[id].fx](); dispatchEvent(new CustomEvent("hg-fx", { detail: ROOMS[id].fx })); } }, 450);
   }
   function travel(id) { if (busy) return; busy = true; const mine = ++trip; HG.vfx.warp(() => arrive(id, mine)); }
   function enter() {
@@ -176,6 +178,7 @@
     setTimeout(() => { if (mine !== trip) return; zoom(a.closest(".view"), x, y, 4); HG.vfx.warp(() => arrive(id, mine)); }, 520);
   }
   function up() { if (parentOf(at)) { HG.audio.play("tape"); travel(parentOf(at)); } }
+  HG.ICONS = ICONS;
   HG.nav = {
     get at() { return at; }, go, name: nameOf, roomOf,
     // The next thing to press on the way to dest: a panel tab, a door or Back.
@@ -224,6 +227,7 @@
     else if (d.set) { ORDER.forEach(k => { mode[k] = d.set.includes(k); }); applyMode(); HG.audio.play("on"); $("#result button")?.focus(); }
     else if (d.song) { song = setlist[d.song]; showVersion(); HG.audio.play("block"); }
     else if (d.fact) fact(d.fact);
+    else if (d.den) HG.room.tap(d.den);
     else if (d.id) open(d.id);
     else if (d.tab) { tab(d.tab); HG.audio.play("block"); }
     else if (b.id === "mute") { HG.audio.setMuted(!HG.audio.muted); muteUi(); HG.audio.play("on"); }

@@ -1,10 +1,11 @@
 {
   "name": "huskyganster-portal-hub",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "Pixel dungeon portal for Huskyganster",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "update": "node scripts/update.mjs"
+    "update": "node scripts/update.mjs",
+    "test": "node scripts/check-levels.mjs"
   }
 }

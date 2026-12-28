@@ -1,4 +1,4 @@
-// v3.0.0  Pixel scenes on 96x60 canvases, and the dungeon doors that open onto them.
+// v3.1.0  Pixel scenes on 96x60 canvases, and the dungeon doors that open onto them.
 (() => {
   const HG = globalThis.HG;
   const W = 96, H = 60;
@@ -63,6 +63,10 @@
       box(c, "#3b2a4d", 64, 37, 28, 3); box(c, "#3b2a4d", 66, 40, 2, 9); box(c, "#3b2a4d", 88, 40, 2, 9); box(c, C.mid, 66, 18, 24, 16); box(c, C.pur, 67, 19, 22, 14); box(c, C.mid, 76, 34, 4, 3);
       for (let i = 0; i < 5; i++) box(c, i % 2 ? C.rose : C.red, 68 + i * 4, 32 - (3 + Math.abs(Math.sin(t * 1.7 + i)) * 7), 3, 3 + Math.abs(Math.sin(t * 1.7 + i)) * 7);
       const b = Math.round(Math.sin(t * 2)); box(c, "#3a2360", 42, 50 + b, 12, 7 - b); box(c, C.pale, 45, 51 + b, 6, 6 - b); map(c, husky, { k: "#3a2360", p: C.red, w: C.pale, E: t % 4 < .15 ? "#3a2360" : C.mid, n: C.mid, m: C.rose }, 40, 37 + b, 1);
+    } },
+    snow: { draw(c, t) {
+      box(c, "#1a0f38", 0, 0, W, H); disc(c, C.pale, 70, 13, 7); for (let i = 0; i < 16; i++) { const h = 12 + i * 29 % 24; box(c, C.dark, i * 6, H - h, 6, h); box(c, "#e6d8f5", i * 6, H - h, 6, 1); if (i % 2) box(c, C.rose, i * 6 + 2, H - h + 4, 2, 2); }
+      for (let i = 0; i < 30; i++) box(c, i % 3 ? "#cdb8ee" : C.pale, (i * 41 + Math.sin(t + i) * 3 + W) % W, (i * 17.3 + t * (7 + i % 4 * 3)) % H, 1, 1);
     } },
     gate: { draw(c, t) {
       box(c, C.wine, 0, 0, W, H); box(c, C.mid, 0, 48, W, 12); for (let x = 0; x < W; x += 6) box(c, C.dark, x, 48, 5, 2);

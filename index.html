@@ -108,9 +108,18 @@
     <div class="wrap">
       <h1 tabindex="-1">Huskyganster</h1>
       <p class="welcome" id="about-welcome"></p>
-      <div class="den"><canvas data-anim="den"></canvas><div id="spots"></div></div>
+      <div class="den"><canvas data-anim="den"></canvas><div class="spots" id="spots"></div></div>
       <p class="caption" id="about-caption" aria-live="polite">Tap something in the room.</p>
       <dl id="about-list"></dl>
+    </div>
+  </section>
+
+  <section class="view room dark" id="view-bedroom" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Aurora's room</h1>
+      <div class="bedframe"><div class="den" id="bedroom-den"><canvas aria-hidden="true"></canvas><div class="spots" id="bedroom-spots"></div></div>
+        <div id="mumble" hidden><p>turn me on in settings if u want me to wake up... zzz</p><button type="button">Open settings</button></div></div>
+      <p class="caption" id="bedroom-caption" aria-live="polite">Tap something in the room.</p>
     </div>
   </section>
 
@@ -169,12 +178,15 @@
 <script src="data/videos.js"></script>
 <script src="data/roblox.js"></script>
 <script src="js/portal.js"></script>
+<script src="js/scores.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/vfx.js"></script>
 <script src="js/anims.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/main.js"></script>
 <script src="js/aurora.js"></script>
+<script src="js/levels.js"></script>
 <script src="js/game.js"></script>
+<script src="js/room.js"></script>
 </body>
 </html>
