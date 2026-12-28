@@ -1,58 +1,45 @@
-// v1.0.0  Aurora: a sleepy goth mechanic who roams, eats, answers questions and walks visitors to rooms.
+// v2.0.0  Aurora: a sleepy goth mechanic who roams, eats, answers questions and walks visitors to rooms.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s);
   const root = $("#aurora"), body = $("#aurora-body"), cv = body.firstElementChild, bubble = $("#bubble"), line = bubble.querySelector("p"), choices = bubble.querySelector(".choices");
   const pick = a => a[Math.random() * a.length | 0], wait = ms => new Promise(r => setTimeout(r, ms));
 
-  /* ---- drawing: a 24x44 figure on a 28x48 canvas, so the outline has room ---- */
-  const W = 28, H = 48;
+  /* ---- drawing: frames come from assets/aurora.webp, 8 across, 112x122 each ---- */
+  const CW = 112, CH = 122, W = 160, H = 150;
   cv.width = W; cv.height = H;
-  const out = cv.getContext("2d"), sheet = document.createElement("canvas"), rim = document.createElement("canvas");
-  for (const c of [sheet, rim]) { c.width = W; c.height = H; }
-  const g = sheet.getContext("2d"), rg = rim.getContext("2d");
-  const P = { hair: "#1b1230", hair2: "#2c1d4b", dye: "#8a4fd0", skin: "#f3d8d0", shade: "#d9b0ae", blush: "#e58a9a", shadow: "#6a4a86", eye: "#1b1230", lip: "#8a1c3c", hood: "#43257a", hood2: "#321a5e", red: "#8a1c3c", red2: "#661530", boot: "#1b1230", sole: "#4a3a66", metal: "#d9a191", metal2: "#f3cfc2" };
-  function figure(pose, t) {
-    g.clearRect(0, 0, W, H);
-    const sit = pose === "sit" || pose === "sleep", walk = pose === "walk", step = Math.floor(t * 8) % 4;
-    const oy = (sit ? 11 : 0) + (walk ? step % 2 : pose === "sleep" ? 1 : Math.sin(t * 1.7) > .2 ? 1 : 0), b = (col, x, y, w, h, still) => { g.fillStyle = col; g.fillRect(x + 2, y + 2 + (still ? 0 : oy), w, h); };
-    const nod = pose === "sleep" ? 1 + (Math.sin(t * 1.4) > 0 ? 1 : 0) : 0, h = (col, x, y, w, hh) => b(col, x, y + nod, w, hh);
-    // long hair behind
-    h(P.hair, 6, 4, 12, 20); h(P.dye, 6, 18, 2, 7); h(P.dye, 16, 18, 2, 7); h(P.hair2, 8, 20, 1, 4);
-    // legs
-    if (sit) { b(P.red2, 6, 35, 5, 5, 1); b(P.red, 13, 35, 5, 5, 1); b(P.boot, 4, 39, 6, 4, 1); b(P.boot, 14, 39, 6, 4, 1); b(P.sole, 4, 43, 6, 1, 1); b(P.sole, 14, 43, 6, 1, 1); }
-    else { const l = walk && step === 0 ? 2 : 0, r = walk && step === 2 ? 2 : 0;
-      b(P.red2, 8, 28, 4, 10 - l, 0); b(P.red, 12, 28, 4, 10 - r, 0); b(P.boot, 7, 36 - l, 5, 7, 1); b(P.boot, 12, 36 - r, 5, 7, 1); b(P.sole, 7, 43 - l, 5, 1, 1); b(P.sole, 12, 43 - r, 5, 1, 1); b(P.metal, 8, 38 - l, 2, 1, 1); b(P.metal, 14, 38 - r, 2, 1, 1); }
-    // hoodie, overalls, tool belt
-    b(P.hood, 7, 16, 10, 12); b(P.hood2, 7, 16, 10, 2); b(P.red, 9, 20, 6, 8); b(P.red, 9, 17, 1, 3); b(P.red, 14, 17, 1, 3); b(P.metal2, 9, 20, 1, 1); b(P.metal2, 14, 20, 1, 1); b(P.red2, 11, 22, 3, 2); b(P.metal, 7, 27, 10, 1);
-    // arms
-    const swing = walk ? [0, 1, 0, -1][step] : 0;
-    b(P.hood2, 5, 17, 2, 9 + swing); b(P.skin, 5, 26 + swing, 2, 2);
-    if (pose === "press") { b(P.hood, 17, 9, 2, 10); b(P.skin, 17, 6, 2, 3); }
-    else if (pose === "eat") { b(P.hood, 16, 17, 3, 4); b(P.skin, 14, 14 + Math.floor(t * 4) % 2, 3, 2); }
-    else if (pose === "yawn") { b(P.hood, 16, 15, 3, 4); b(P.skin, 13, 13, 3, 2); }
-    else if (pose === "tinker") { const k = Math.floor(t * 5) % 2; b(P.hood, 17, 18, 3, 3); b(P.skin, 20, 18, 2, 2); b(P.metal, 20, 11 + k, 2, 8); b(P.metal2, 19, 9 + k, 1, 3); b(P.metal2, 22, 9 + k, 1, 3); b(P.metal, 20, 11 + k, 2, 1); }
-    else { b(P.hood, 17, 17, 2, 9 - swing); b(P.skin, 17, 26 - swing, 2, 2); }
-    if (pose !== "tinker") { b(P.metal, 15, 27, 1, 5); b(P.metal2, 14, 31, 1, 2); b(P.metal2, 16, 31, 1, 2); } // wrench on the belt
-    // head
-    h(P.skin, 8, 6, 8, 9); h(P.shade, 9, 14, 6, 1); h(P.hair, 9, 15, 6, 1); h(P.lip, 12, 15, 1, 1);
-    h(P.hair, 7, 2, 10, 4); h(P.hair, 8, 1, 8, 1); h(P.hair, 7, 5, 4, 3); h(P.hair, 11, 5, 4, 2); h(P.hair, 14, 5, 3, 3); h(P.dye, 9, 5, 1, 3); h(P.dye, 14, 3, 1, 4); h(P.hair, 6, 6, 2, 12); h(P.hair, 16, 6, 2, 12); h(P.hair2, 9, 2, 4, 1);
-    h(P.sole, 7, 3, 10, 1); h(P.metal, 8, 2, 3, 2); h(P.metal, 13, 2, 3, 2); h(P.dye, 9, 2, 1, 1); h(P.dye, 14, 2, 1, 1); // goggles
-    const shut = pose === "sleep" || pose === "yawn" || t % 4.3 < .16, shy = pose === "shy", look = shy ? -1 : 0;
-    if (shut) { h(P.eye, 9, 10, 2, 1); h(P.eye, 13, 10, 2, 1); }
-    else for (const x of [9, 13]) { h(P.shadow, x, 9, 2, 1); h("#fff4ef", x, 10, 2, 1); h(P.eye, x + 1 + look, 10, 1, 1); h(P.dye, x + 1 + look, 11, 1, 1); } // half-closed lids
-    h(P.blush, 8, 12, shy ? 3 : 2, 1); h(P.blush, shy ? 13 : 14, 12, shy ? 3 : 2, 1);
-    if (pose === "yawn") h(P.lip, 11, 12, 2, 3); else if (pose === "eat") h(P.lip, 11, 12, 2, Math.floor(t * 6) % 2 + 1); else h(P.lip, 11, 13, 2, 1);
+  const out = cv.getContext("2d"), sheet = new Image();
+  sheet.onload = () => draw(); sheet.src = "assets/aurora.webp";
+  // pose: [frames as row * 8 + column, frames per second]
+  const at = (row, ...cols) => cols.map(c => row * 8 + c), OPEN = 88, BLINK = 89;
+  const POSES = {
+    walk: [at(1, 1, 3, 5, 7), 5], run: [at(1, 0, 1, 2, 3, 4, 5, 6, 7), 14], fly: [at(12, 0, 1, 2, 1), 8],
+    wave: [at(3, 0, 1, 2, 3, 2, 3, 2, 1), 6], ask: [at(6, 0, 1, 2, 3, 4, 3, 4, 1), 4], think: [at(8, 0, 1, 2, 2, 3, 2, 4, 5), 2],
+    sleep: [at(5, 3, 4, 4, 5), 1.2], yawn: [[89, 92, 92, 92, 89], 3], tinker: [[93, 94], 4], press: [[95], 1], shy: [[91], 1], drowsy: [[90, 90, 90, 89], 2], eat: [at(8, 1, 2, 1, 3), 5]
+  };
+  let pose = "idle", facing = 1, time = 0, since = 0, mouse = null;
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") mouse = { x: e.clientX, y: e.clientY, t: time }; }, { passive: true });
+  function pickFrame() {
+    if (pose === "idle") {
+      if (mouse && time - mouse.t < 2.5) { // her head follows the mouse
+        const dx = mouse.x - x, dy = mouse.y - (innerHeight - y - tall() * .7);
+        if (Math.hypot(dx, dy) > 70) return 72 + (Math.round(Math.atan2(dx, -dy) / (Math.PI / 8)) + 16) % 16;
+      }
+      return time % 4.1 < .18 ? BLINK : OPEN;
+    }
+    const [list, fps] = POSES[pose], f = list[Math.floor((time - since) * fps) % list.length];
+    return facing < 0 && (pose === "walk" || pose === "run") ? f + 8 : f;
   }
-  let pose = "idle", facing = 1, time = 0;
   function draw() {
-    figure(pose, time);
-    rg.globalCompositeOperation = "source-over"; rg.clearRect(0, 0, W, H); rg.drawImage(sheet, 0, 0); rg.globalCompositeOperation = "source-in"; rg.fillStyle = "#b893e6"; rg.fillRect(0, 0, W, H);
-    out.setTransform(1, 0, 0, 1, 0, 0); out.clearRect(0, 0, W, H); out.setTransform(facing, 0, 0, 1, facing < 0 ? W : 0, 0);
-    for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) out.drawImage(rim, x, y);
-    out.drawImage(sheet, 0, 0);
-    if (pose === "sleep" && !HG.calm) { out.setTransform(1, 0, 0, 1, 0, 0); out.fillStyle = "#f3cfc2"; const k = Math.floor(time * 1.2) % 3; for (let i = 0; i <= k; i++) { const x = 19 + i * 3, y = 12 - i * 4; out.fillRect(x, y, 3, 1); out.fillRect(x + 1, y + 1, 1, 1); out.fillRect(x, y + 2, 3, 1); } }
+    if (!sheet.naturalWidth) return;
+    const f = pickFrame(), t = time - since;
+    out.clearRect(0, 0, W, H);
+    out.drawImage(sheet, f % 8 * CW, (f >> 3) * CH, CW, CH, (W - CW) / 2, H - CH - 2 + (pose === "idle" && Math.sin(time * 1.7) > .3 ? 1 : 0), CW, CH);
+    if (pose === "eat") { const n = Math.max(0, 12 - Math.floor(t * 5)); out.imageSmoothingEnabled = false; if (n) out.drawImage(plate.canvas, 0, 0, n, 12, 58, 78, n * 2, 24); out.imageSmoothingEnabled = true; }
+    if (HG.calm) return;
+    if (pose === "sleep") { out.fillStyle = "#f3cfc2"; for (let i = 0, k = Math.floor(t * 1.2) % 3; i <= k; i++) { const s = 2 + i, a = 108 + i * 13, b = 44 - i * 14; out.fillRect(a, b, s * 4, s); out.fillRect(a + s * 2, b + s, s, s); out.fillRect(a + s, b + s * 2, s, s); out.fillRect(a, b + s * 3, s * 4, s); } }
+    if (pose === "fly" && HG.settings.vfx !== "off") for (let i = 0; i < 6; i++) { const p = (t * 1.3 + i / 6) % 1; out.globalAlpha = 1 - p; out.fillStyle = i % 2 ? "#d9a191" : "#b893e6"; out.fillRect(50 + (i * 37) % 60 + Math.sin(t * 5 + i) * 4, 118 + p * 28, 4, 4); out.globalAlpha = 1; }
   }
-  function set(p) { pose = p; if (HG.calm) draw(); }
+  function set(p) { if (p !== pose) since = time; pose = p; if (HG.calm) draw(); }
 
   /* ---- position: x is her middle, y the height of her boots above the screen's bottom ---- */
   const floor = () => HG.settingsUi.height, half = () => body.offsetWidth / 2 || 42, tall = () => body.offsetHeight || 144;
@@ -61,12 +48,12 @@
   function place(nx, ny) { x = nx; y = ny; root.style.transform = `translate(${Math.round(x)}px,${-Math.round(y)}px)`; follow(); }
   function halt() { if (trip) { const t = trip; trip = null; clearTimeout(t.timer); t.done(false); } }
   // Timed by the clock, so she arrives on time on slow devices too. Resolves false when interrupted.
-  function walk(nx, ny, speed, hop = 0) {
+  function walk(nx, ny, speed, hop = 0, how = "walk") {
     halt(); nx = keep(nx);
     const ms = Math.max(120, Math.min(hop ? 900 : 60000, Math.hypot(nx - x, ny - y) / speed * 1000));
     if (Math.abs(nx - x) > 2) facing = nx < x ? -1 : 1;
     if (HG.calm) { place(nx, ny); draw(); return Promise.resolve(true); }
-    set("walk");
+    set(how);
     return new Promise(done => { trip = { x0: x, y0: y, x1: nx, y1: ny, t0: performance.now(), ms, hop, done, timer: setTimeout(() => { trip = null; place(nx, ny); done(true); }, ms) }; });
   }
   let last = 0;
@@ -118,9 +105,13 @@
     if (mode !== "free" || root.hidden || HG.calm) return;
     if (document.hidden || $("#player").open) { free(2000); return; }
     if (performance.now() - busyAt > 45000) { mode = "sleep"; await walk(spot(), floor(), 60 * HG.speed); if (mode === "sleep") set("sleep"); return; }
-    const what = covers(x) ? "walk" : pick(["walk", "walk", "walk", "tinker", "yawn", "sit", "idle"]);
+    const what = covers(x) ? "walk" : pick(["walk", "walk", "walk", "fly", "tinker", "yawn", "think", "idle"]);
     if (what === "walk") { if (await walk(spot(), floor(), 55 * HG.speed) && mode === "free") free(1500 + Math.random() * 2500); return; }
-    set(what); clearTimeout(next); next = setTimeout(() => mode === "free" && free(400), { tinker: 3200, yawn: 1500, sit: 5000, idle: 2500 }[what] / HG.speed);
+    if (what === "fly") { // a short flight, landing somewhere else
+      const far = spot(); if (await walk((x + far) / 2, floor() + 90, 110 * HG.speed, 0, "fly") && mode === "free" && await walk(far, floor(), 110 * HG.speed, 0, "fly") && mode === "free") free(1500);
+      return;
+    }
+    set(what); clearTimeout(next); next = setTimeout(() => mode === "free" && free(400), { tinker: 3200, yawn: 1700, think: 4000, idle: 2500 }[what] / HG.speed);
   }
   for (const t of ["pointermove", "pointerdown", "keydown", "scroll"]) addEventListener(t, () => { busyAt = performance.now(); }, { passive: true, capture: true });
   let settle = 0;
@@ -129,9 +120,13 @@
   function menu(text) {
     if (mode === "tour" || mode === "eat") return;
     const asleep = mode === "sleep"; mode = "talk"; halt(); clearTimeout(next); set(asleep ? "shy" : "idle"); body.setAttribute("aria-expanded", "true");
-    say(text ?? (asleep ? "oh... i wasn't sleeping. okay, maybe a little." : pick(["hm? do you need something?", "oh, hi again.", "i'm listening... mostly."])), [["Feed me", feed], ["Ask for help", help], ["Bye", bye]]); first();
+    say(text ?? (asleep ? "oh... i wasn't sleeping. okay, maybe a little." : pick(["hm? do you need something?", "oh, hi again.", "i'm listening... mostly."])), [["Feed me", feed], ["Play with me", play], ["Ask for help", help], ["Bye", bye]]); first();
   }
-  function bye() { say(pick(["okay... bye.", "see you around.", "i'll be right here."]), [], 1400); }
+  async function play() {
+    const mine = ++run; mode = "talk"; set("wave"); say("you want to play? ...okay. follow me.", []);
+    await wait(HG.moving() ? 1700 : 500); if (mine === run && mode === "talk") { hush(); HG.game.open(); }
+  }
+  function bye() { set("wave"); say(pick(["okay... bye.", "see you around.", "i'll be right here."]), [], 1400); }
   body.addEventListener("click", () => { if (mode === "talk" && !bubble.hidden) hush(); else { HG.audio.play("blip"); menu(); } });
   let hover = 0;
   body.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = setTimeout(() => { if (mode === "free") { halt(); clearTimeout(next); set("shy"); next = setTimeout(() => mode === "free" && free(), 2500); } }, 1100); });
@@ -164,12 +159,14 @@
     mode = "talk"; say(TASTE[id], [], 2600);
   }
   // Stops whatever she is in the middle of.
-  function drop() { run++; halt(); food.className = ""; root.classList.remove("gone"); }
+  function drop() { run++; halt(); food.className = ""; vanish(false); }
+  // Out of sight while she goes through a door; her speech box goes with her.
+  function vanish(yes) { root.classList.toggle("gone", yes); bubble.classList.toggle("gone", yes); }
 
   /* ---- questions and tours ---- */
   const go = id => () => tour(id), back = ["Something else", help];
   function help() {
-    mode = "talk"; set("idle");
+    mode = "talk"; set("ask");
     say("what are you looking for?", [
       ["Where are the remixes?", go("remixes")], ["Where are the playlists?", go("playlists")], ["Where are the gaming videos?", go("gaming")],
       ["How do I add Huskyganster?", () => { say("roblox or discord?", [["Roblox", go("roblox")], ["Discord", go("discord")], back]); first(); }],
@@ -193,31 +190,34 @@
     if (HG.nav.at === dest) { mode = "talk"; say("um... we're already here. that was easy.", [], 2200); return; }
     mode = "tour"; say("okay... stay close, i'll take you.", [["Skip", () => { drop(); HG.nav.go(dest); arrived(dest); }]]);
     if (!HG.moving()) { await wait(900); if (on()) { HG.nav.go(dest); arrived(dest); } return; }
-    set("idle"); await wait(1100);
+    set("idle"); await wait(800);
     for (let tries = 0; on() && HG.nav.at !== dest; tries++) {
       const el = HG.nav.step(dest); if (!el || tries > 7) { HG.nav.go(dest); break; }
       const door = "door" in el.dataset, up = el.matches(".back");
       if (!up) { el.scrollIntoView({ block: "center", behavior: "instant" }); await wait(80); if (!on()) return; }
       const r = el.getBoundingClientRect(), tx = r.x + r.width / 2, ty = door ? Math.max(floor(), innerHeight - r.bottom) : innerHeight - r.bottom - tall() + 14;
-      // In front of a door she stands on its step; for a button she hops up and reaches for it.
-      if (!await walk(tx, ty, 520, door ? 24 : 60) || !on()) return;
-      facing = 1; set("press"); await wait(220); if (!on()) return;
+      // She runs to doors and stands on the step; for buttons she flies up.
+      if (!await walk(tx, ty, 560, door ? 0 : 60, door && y <= floor() + 60 ? "run" : "fly") || !on()) return;
+      set("press"); await wait(160); if (!on()) return;
       const was = HG.nav.at, panel = "panelLink" in el.dataset; el.classList.add("pressed"); setTimeout(() => el.classList.remove("pressed"), 220);
-      el.click(); if (!panel) setTimeout(() => on() && root.classList.add("gone"), door ? 420 : 200);
-      for (let i = 0; i < 40 && on() && HG.nav.at === was; i++) await wait(100);
+      el.click();
+      // Only while the old room is still there: once the next one shows, she must be seen.
+      const leave = panel ? 0 : setTimeout(() => { if (on() && HG.nav.at === was) vanish(true); }, door ? 420 : 200);
+      for (let i = 0; i < 80 && on() && HG.nav.at === was; i++) await wait(50);
+      clearTimeout(leave);
       if (!on()) return;
-      root.classList.remove("gone"); if (!panel) { place(innerWidth / 2, floor()); set("idle"); await wait(350); }
+      vanish(false); if (!panel) { place(innerWidth / 2, floor()); set("idle"); await wait(220); }
     }
     if (on()) arrived(dest);
   }
   async function arrived(dest) {
-    const mine = run; mode = "tour"; root.classList.remove("gone"); say(`we have arrived at your destination. ${WELCOME[dest] ?? ""}`, []);
-    await walk(innerWidth * .72, floor(), 260, 30); if (mine !== run) return;
+    const mine = run; mode = "tour"; vanish(false); say(`we have arrived at your destination. ${WELCOME[dest] ?? ""}`, []);
+    await walk(innerWidth * .72, floor(), 260, 0, y > floor() + 20 ? "fly" : "run"); if (mine !== run) return;
     mode = "talk"; set("shy"); say(`we have arrived at your destination. ${WELCOME[dest] ?? ""}`, [["Thanks, Aurora", bye], back], 9000);
   }
   // Pressing anything else ends the tour.
   document.addEventListener("pointerdown", e => { if (!e.target.closest("#aurora, #bubble")) { if (mode === "tour") cancel(); else if (mode === "talk" && !e.target.closest("#settings")) hush(); } }, true);
-  function cancel() { drop(); mode = "talk"; walk(x, floor(), 400).then(() => { if (mode === "talk") set("idle"); }); say("oh, okay. you know the way.", [], 1500); }
+  function cancel() { drop(); mode = "talk"; walk(x, floor(), 400, 0, "fly").then(() => { if (mode === "talk") set("drowsy"); }); say("oh, okay. you know the way.", [], 1500); }
   addEventListener("keydown", e => {
     if (e.key !== "Escape" || $("#player").open || root.hidden) return;
     if (mode === "tour") { e.stopImmediatePropagation(); cancel(); } else if (!bubble.hidden) { e.stopImmediatePropagation(); hush(); }
@@ -225,15 +225,16 @@
 
   /* ---- where and when she is around ---- */
   function sync() {
-    const here = HG.settings.aurora && HG.nav.at !== "gate";
+    const here = HG.settings.aurora && HG.nav.at !== "gate" && !HG.game?.active;
+    vanish(false); // a new room never starts with her invisible
     if (!here) { if (!root.hidden) { drop(); clearTimeout(next); mode = "free"; bubble.hidden = true; clearInterval(typing); root.hidden = true; } return; }
     if (root.hidden) {
       root.hidden = false; place(keep(innerWidth * .78), floor()); draw(); free(1500);
-      if (!greeted) { greeted = true; setTimeout(() => { if (mode === "free" && !root.hidden) { mode = "talk"; halt(); clearTimeout(next); set("shy"); say("oh... hi. i'm aurora. i keep the doors working here.", [], 3000); } }, 1300); }
+      if (!greeted) { greeted = true; setTimeout(() => { if (mode === "free" && !root.hidden) { mode = "talk"; halt(); clearTimeout(next); set("wave"); say("oh... hi. i'm aurora. i keep the doors working here.", [], 3000); } }, 1300); }
     } else if (mode === "talk") hush();
   }
   function ground() { if (root.hidden || mode === "tour") return; if (trip) { halt(); free(300); } place(keep(x), floor()); if (food.className) food.style.transform = food.style.transform.replace(/,\s*[-\d.]+px/, `,${-floor()}px`); }
-  addEventListener("hg-view", sync); addEventListener("hg-settings", sync); addEventListener("hg-floor", ground); addEventListener("resize", ground);
-  HG.aurora = { get state() { return { mode, pose, x, y, hidden: root.hidden, text: line.textContent, food: food.dataset.food }; }, menu, feed, tour };
+  addEventListener("hg-view", sync); addEventListener("hg-settings", sync); addEventListener("hg-game", sync); addEventListener("hg-floor", ground); addEventListener("resize", ground);
+  HG.aurora = { get state() { return { mode, pose, gone: root.classList.contains("gone"), x, y, hidden: root.hidden, text: line.textContent, food: food.dataset.food }; }, menu, feed, tour };
   sync(); draw(); if (!HG.calm) requestAnimationFrame(frame);
 })();

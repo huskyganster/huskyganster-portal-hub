@@ -1,4 +1,4 @@
-// v3.0.0  Portal -> hall of doors -> rooms. Builds each view from data/ and wires up sound and effects.
+// v3.1.0  Portal -> hall of doors -> rooms. Builds each view from data/ and wires up sound and effects.
 (() => {
   const HG = globalThis.HG, site = globalThis.HG_SITE, { videos, games = [] } = globalThis.HG_VIDEOS;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -133,7 +133,7 @@
     const leaf = ROOMS[room] && !ROOMS[room].hall, up = parentOf(id);
     $("footer").hidden = !leaf;
     $$("[data-go]").forEach(a => { a.hidden = a.dataset.go === room; });
-    if (ROOMS[room]) { $(".back").hash = up; $(".back").textContent = up === "doors" ? "Back to the doors" : `Back to ${ROOMS[up].name}`; }
+    if (ROOMS[room]) { $(".back").setAttribute("href", `#${up}`); /* a full address here would skip our own click handling */ $(".back").textContent = up === "doors" ? "Back to the doors" : `Back to ${ROOMS[up].name}`; }
     document.title = nameOf(id) ? `${nameOf(id)} | Huskyganster portal` : "Huskyganster portal";
     applyMode();
     if (!same) {
@@ -206,7 +206,7 @@
   /* ---- every click gets a sound and an effect ---- */
   function muteUi() { const m = HG.audio.muted; $("#mute").textContent = m ? "Sound off" : "Sound on"; $("#mute").classList.toggle("off", m); $("#mute").setAttribute("aria-label", m ? "Turn sound on" : "Turn sound off"); }
   document.addEventListener("click", e => {
-    const b = e.target.closest("button, a"); if (dlg.contains(e.target) || e.target.closest("#aurora, #bubble")) return;
+    const b = e.target.closest("button, a"); if (dlg.contains(e.target) || e.target.closest("#aurora, #bubble, #game")) return;
     if (!b && e.target.closest("#settings")) return;
     if (!b) { HG.audio.play("tick"); HG.vfx.spark(e.clientX, e.clientY, 5); return; }
     const d = b.dataset, r = b.getBoundingClientRect(), x = e.clientX || r.x + r.width / 2, y = e.clientY || r.y + r.height / 2;
@@ -243,7 +243,7 @@
 
   // Motes drift into the portal.
   if (!HG.calm) setInterval(() => {
-    if (at !== "gate" || (HG.settings.vfx === "less" && Math.random() > .35) || busy || document.hidden) return;
+    if (at !== "gate" || document.body.classList.contains("playing") || (HG.settings.vfx === "less" && Math.random() > .35) || busy || document.hidden) return;
     const r = $("#gate").getBoundingClientRect(); HG.vfx.suck(r.x + r.width / 2, r.y + r.height * .47, Math.min(r.width, r.height) * .5);
   }, 150);
 

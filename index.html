@@ -134,6 +134,17 @@
 </div>
 <div id="bubble" role="dialog" aria-label="Aurora" hidden><p></p><div class="choices"></div></div>
 
+<section id="game" tabindex="-1" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <button id="game-exit" class="btn ghost" type="button">Stop playing</button>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <button id="jump" type="button" tabindex="-1">Jump</button>
+  <div id="game-panel" role="dialog" aria-labelledby="game-title" hidden>
+    <h2 id="game-title"></h2><p id="game-line"></p><p id="game-score"></p>
+    <div><button id="game-again" class="btn" type="button">Play again</button><button id="game-hall" class="btn ghost" type="button">Back to the hall</button></div>
+  </div>
+</section>
+
 <aside id="settings">
   <button id="settings-bar" type="button" aria-expanded="false" aria-controls="settings-panel">Settings</button>
   <div id="settings-panel" hidden>
@@ -164,5 +175,6 @@
 <script src="js/settings.js"></script>
 <script src="js/main.js"></script>
 <script src="js/aurora.js"></script>
+<script src="js/game.js"></script>
 </body>
 </html>

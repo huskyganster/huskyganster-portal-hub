@@ -1,4 +1,4 @@
-// v3.0.0  Every sound here is synthesised in the browser. No samples, no copyrighted audio.
+// v3.1.0  Every sound here is synthesised in the browser. No samples, no copyrighted audio.
 (() => {
   const HG = globalThis.HG;
   const RATE = 44100;
@@ -74,6 +74,11 @@
     crunch: [.75, (c, o) => [0, .24, .5].forEach((t, i) => { noise(c, o, { t, d: .09, f: 2300 - i * 400, q: .8, g: .5 }); noise(c, o, { t: t + .03, d: .06, type: "lowpass", f: 700, g: .4 }); })],
     slurp: [.8, (c, o) => { noise(c, o, { d: .6, a: .2, f: 700, to: 2600, q: 5, g: .5 }); tone(c, o, { f: 240, to: 620, t: .55, d: .18, g: .18 }); }],
     drip: [.3, (c, o) => { tone(c, o, { type: "triangle", f: 700, to: 220, d: .22, g: .25 }); noise(c, o, { t: .12, d: .08, f: 500, g: .4 }); }],
+    jump: [.22, (c, o) => { tone(c, o, { type: "square", f: 240, to: 560, d: .16, g: .09, lp: 2600 }); tone(c, o, { type: "triangle", f: 240, to: 560, d: .18, g: .2 }); }],
+    coin: [.4, (c, o) => { tone(c, o, { type: "triangle", f: 880, d: .1, g: .2 }); tone(c, o, { type: "triangle", f: 1318, t: .07, d: .3, g: .2 }); tone(c, o, { f: 2637, t: .07, d: .2, g: .05 }); }],
+    stomp: [.3, (c, o) => { tone(c, o, { type: "square", f: 300, to: 70, d: .16, g: .22, lp: 1800 }); noise(c, o, { d: .1, f: 500, g: .6 }); }],
+    hurt: [.7, (c, o) => { tone(c, o, { type: "triangle", f: 440, to: 110, d: .5, g: .35 }); tone(c, o, { type: "square", f: 330, to: 82, t: .05, d: .45, g: .1, lp: 1200 }); }],
+    win: [2.2, (c, o) => [60, 63, 67, 70, 75, 79].forEach((n, i) => { tone(c, o, { type: "triangle", f: hz(n + 12), t: i * .11, d: 1.4, g: .16 }); tone(c, o, { f: hz(n + 24), t: i * .11, d: .8, g: .06 }); })],
     tick: [.06, (c, o) => tone(c, o, { type: "square", f: 660, to: 440, d: .05, g: .12 })],
     on: [.16, (c, o) => { tone(c, o, { type: "square", f: 330, d: .06, g: .12 }); tone(c, o, { type: "square", f: 495, t: .06, d: .09, g: .12 }); }],
     off: [.16, (c, o) => { tone(c, o, { type: "square", f: 495, d: .06, g: .12 }); tone(c, o, { type: "square", f: 330, t: .06, d: .09, g: .12 }); }]
