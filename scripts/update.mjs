@@ -34,15 +34,16 @@ const jobs = [
   ...[`channel_id=${site.channelId}`, top(site.channelId), ...site.playlists.map(p => `playlist_id=${p.id}`)].map(q => [q, pool]),
   ...[`channel_id=${site.gamingId}`, top(site.gamingId)].map(q => [q, games])
 ];
-// YouTube turns away bursts of requests, so ask for one list at a time and come back later for the refused ones.
+// YouTube turns away requests that come close together (GitHub's computers get about one through per pause),
+// so ask for one list every 15 seconds, newest uploads first, and come back later for the refused ones.
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const results = [], ROUNDS = 8, stopAt = Date.now() + 5 * 60000; // five minutes at most
-let todo = jobs;
+const results = [], ROUNDS = 4, GAP = 15000, stopAt = Date.now() + 8 * 60000; // eight minutes at most
+let todo = [...jobs].sort((a, b) => b[0].startsWith("channel_id") - a[0].startsWith("channel_id")), asked = 0;
 for (let round = 1; todo.length && round <= ROUNDS && Date.now() < stopAt; round++) {
-  if (round > 1) await wait(round * 5000);
   const refused = [];
   for (const [q, into] of todo) {
     if (Date.now() > stopAt) { refused.push([q, into]); continue; }
+    if (asked++) await wait(GAP);
     try {
       const r = await fetch(`https://www.youtube.com/feeds/videos.xml?${q}`, { signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -50,7 +51,6 @@ for (let round = 1; todo.length && round <= ROUNDS && Date.now() < stopAt; round
     } catch {
       refused.push([q, into]);
     }
-    await wait(700);
   }
   console.log(`Round ${round}: ${todo.length - refused.length} of ${todo.length} lists read`);
   todo = refused;
