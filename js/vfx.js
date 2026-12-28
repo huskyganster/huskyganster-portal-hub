@@ -3,6 +3,7 @@
   const HG = globalThis.HG;
   const cv = document.getElementById("vfx"), c = cv.getContext("2d");
   const page = document.getElementById("page");
+  const view = () => page.querySelector(".view:not([hidden])") ?? page;
   const COL = ["#d9a191", "#f3cfc2", "#a3224a", "#6a35a8", "#8a4fd0"];
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   let sy = scrollY, bits = [], shows = [], W = 0, H = 0, last = 0, on = false, dpr = 1;
@@ -32,8 +33,8 @@
   // Moves the page itself. Skipped when the visitor asks for less motion.
   function move(frames, ms) {
     if (HG.calm) return;
-    page.style.transformOrigin = `50% ${scrollY + innerHeight / 2}px`;
-    page.animate(frames, { duration: ms / HG.speed, easing: "linear" });
+    const el = view(); el.style.transformOrigin = `50% ${innerHeight / 2 - el.getBoundingClientRect().top}px`;
+    el.animate(frames, { duration: ms / HG.speed, easing: "linear" });
   }
   function burst(x, y, n, speed) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(.2, 1) * speed; bit({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * .25, g: 620, drag: .985, life: rnd(.6, 1.4), s: pick([6, 9, 12]) }); } wake(); }
 
@@ -55,7 +56,7 @@
       let slices = [], tick = 0;
       show(.65, (p, dt) => { if ((tick -= dt) <= 0) { tick = .07; slices = Array.from({ length: 11 }, () => [rnd(-40, W), rnd(0, H), rnd(60, W * .5), rnd(3, 26), pick(COL)]); } c.globalAlpha = .6; slices.forEach(([x, y, w, h, col]) => { c.fillStyle = col; c.fillRect(x, y, w, h); }); });
       move([0, -14, 9, 0, 20, -6, 0].map((x, i) => ({ transform: `translateX(${x}px) skewX(${i % 2 ? x / 5 : 0}deg)`, easing: "steps(1)" })), 600); },
-    embers() { HG.audio.play("portal"); let acc = 0; show(4, (p, dt) => { acc += dt * 70 * (1 - p); while (acc > 1) { acc--; bit({ x: rnd(0, W), y: H + 10, vx: rnd(-30, 30), vy: rnd(-420, -140), g: -20, life: rnd(1.5, 3.2), s: pick([3, 6, 6, 9]) }); } }); },
+    embers() { HG.audio.play("chime"); let acc = 0; show(4, (p, dt) => { acc += dt * 70 * (1 - p); while (acc > 1) { acc--; bit({ x: rnd(0, W), y: H + 10, vx: rnd(-30, 30), vy: rnd(-420, -140), g: -20, life: rnd(1.5, 3.2), s: pick([3, 6, 6, 9]) }); } }); },
     petals() { HG.audio.play("chime"); let acc = 0; show(4, (p, dt) => { acc += dt * 34 * (1 - p); while (acc > 1) { acc--; bit({ heart: 1, x: rnd(-60, W), y: -20, vx: rnd(10, 90), vy: rnd(90, 220), g: 14, life: 6, s: rnd(5, 14), col: pick(["#d9a191", "#f3cfc2", "#a3224a"]) }); } }); },
     storm() { HG.audio.play("thunder"); let x = rnd(W * .25, W * .75); const path = [[x, 0]]; for (let y = 0; y < H * .8;) { y += rnd(18, 42); x += rnd(-46, 46); path.push([x, y]); }
       show(.7, p => { c.globalAlpha = (1 - p) * .22; c.fillStyle = "#8a4fd0"; c.fillRect(0, 0, W, H); [["#6a35a8", 14], ["#f3cfc2", 5]].forEach(([col, w]) => { c.globalAlpha = 1 - p; c.strokeStyle = col; c.lineWidth = w; c.lineJoin = "miter"; c.beginPath(); path.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); }); });
@@ -63,5 +64,5 @@
     pulse() { HG.audio.play("drop"); HG.portal.ripple(); show(1.1, p => { const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.hypot(W, H) / 2); g.addColorStop(0, "rgba(138,28,60,0)"); g.addColorStop(1, "rgba(163,34,74,.75)"); c.globalAlpha = (1 - p) ** 2; c.fillStyle = g; c.fillRect(0, 0, W, H); });
       move([{ transform: "scale(1)" }, { transform: "scale(1.035)", offset: .12 }, { transform: "scale(.995)", offset: .45 }, { transform: "scale(1)" }], 700); }
   };
-  HG.vfx = { ...FX, spark(x, y) { burst(x, y, 9, 230); }, suck(x, y, r) { const a = rnd(0, 6.283); bit({ pin: 1, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * r * .42, vy: -Math.sin(a) * r * .42, life: 1.5, s: pick([3, 6, 6]) }); wake(); } };
+  HG.vfx = { ...FX, spark(x, y, n = 9) { if (!HG.calm) burst(x, y, n, 230); }, suck(x, y, r) { const a = rnd(0, 6.283); bit({ pin: 1, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * r * .42, vy: -Math.sin(a) * r * .42, life: 1.5, s: pick([3, 6, 6]) }); wake(); } };
 })();

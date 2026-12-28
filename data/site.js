@@ -1,17 +1,17 @@
 // Edit this file to change your links, stats and playlists.
 globalThis.HG_SITE = {
   channelId: "UC-pe20IbGjZt3cJj3-ySR1Q",
+  gamingId: "UCCWYvRRXC1Q7jGJR_gF37JA",
   // Totals from YouTube on the date below. Update by hand when you like.
   stats: { subscribers: 2390, views: 2516080, videos: 406, asOf: "2026-12-27" },
   // How far back "Popular recent" looks, in days.
   recentDays: 210,
-  linktree: "https://linktr.ee/huskyganster",
   links: [
+    { icon: "tree",  title: "Linktree",           note: "linktr.ee/huskyganster",             url: "https://linktr.ee/huskyganster" },
     { icon: "play",  title: "YouTube",            note: "@huskyganster, new versions daily",  url: "https://www.youtube.com/@huskyganster" },
     { icon: "note",  title: "TikTok",             note: "@huskyganster",                      url: "https://tiktok.com/@huskyganster" },
     { icon: "pad",   title: "Gaming channel",     note: "@huskyganster_gaming",               url: "https://www.youtube.com/@huskyganster_gaming" },
-    { icon: "bell",  title: "Subscribe",          note: "Get the next drop",                  url: "https://www.youtube.com/@huskyganster?sub_confirmation=1" },
-    { icon: "tree",  title: "Linktree",           note: "linktr.ee/huskyganster",             url: "https://linktr.ee/huskyganster" }
+    { icon: "bell",  title: "Subscribe",          note: "Get the next drop",                  url: "https://www.youtube.com/@huskyganster?sub_confirmation=1" }
   ],
   // Public "All Versions" playlists. "song" must match the video title before the (S+R) part.
   playlists: [

@@ -3,44 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Huskyganster portal hub</title>
-<meta name="description" content="Slowed, reverb and instrumental remixes by Huskyganster, plus links, original sounds, SFX, VFX and pixel animations.">
+<title>Huskyganster portal</title>
+<meta name="description" content="Enter the portal and pick a door: remixes, YouTube, gaming, TikTok and every Huskyganster link.">
 <meta name="theme-color" content="#120a24">
-<meta property="og:title" content="Huskyganster portal hub">
-<meta property="og:description" content="Every song in every version. Pick your vibe.">
+<meta property="og:title" content="Huskyganster portal">
+<meta property="og:description" content="Enter the portal and pick a door.">
 <link rel="icon" href="assets/heart.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-<a class="skip" href="#versions">Skip to the remixes</a>
+<body data-view="gate">
 <header class="top">
-  <a class="brand" href="#home"><img src="assets/heart.svg" alt="" width="28" height="28">Huskyganster</a>
-  <nav aria-label="Sections">
-    <a href="#versions">Versions</a><a href="#videos">Videos</a><a href="#links">Links</a><a href="#sounds">Sounds</a><a href="#sfx">SFX</a><a href="#vfx-lab">VFX</a><a href="#animations">Animations</a>
-  </nav>
-  <button id="mute" class="mute" type="button" aria-pressed="false">Sound on</button>
+  <a class="btn back" href="#doors">Back to the doors</a>
+  <a class="brand" href="#gate"><img src="assets/heart.svg" alt="" width="28" height="28">Huskyganster</a>
+  <button id="mute" class="mute" type="button">Sound on</button>
 </header>
 
-<div id="page">
-<main>
-  <section class="hero" id="home">
-    <div class="hero-text">
-      <h1>Huskyganster portal hub</h1>
-      <p>Slowed, reverb and instrumental remixes. Every song in every version, so you can pick your vibe.</p>
-      <div class="row">
-        <button id="enter" class="btn" type="button">Enter the portal</button>
-        <a class="btn ghost" href="https://www.youtube.com/@huskyganster?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
-      </div>
-      <dl id="stats"></dl>
-    </div>
+<main id="page">
+  <section class="view gate" id="view-gate">
+    <h1 tabindex="-1">Huskyganster portal</h1>
     <button id="gate" type="button" aria-label="Tap the heart portal"><canvas id="portal"></canvas></button>
+    <a class="btn huge" id="enter" href="#doors">Enter portal</a>
   </section>
 
-  <section class="versions" id="versions">
+  <section class="view hall" id="view-doors" hidden>
+    <div class="floor" aria-hidden="true"></div>
+    <h1 tabindex="-1">Pick a door</h1>
+    <nav id="door-list" aria-label="Doors"></nav>
+  </section>
+
+  <section class="view room" id="view-youtube" hidden>
     <div class="wrap">
-      <h2>Flip the switches, get that version</h2>
-      <p class="lead">Pick a song, then choose how you want it. The switches change this whole site too: slowed drags the motion and sound, reverb adds echo and trails, instrumental drops the melody from the loops.</p>
+      <div class="head"><h1 tabindex="-1">YouTube</h1><canvas class="scene" data-anim="beat"></canvas></div>
+      <div class="split"><dl id="stats"></dl><a class="btn" href="https://www.youtube.com/@huskyganster?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div>
+      <div class="tabs" role="group" aria-label="Sort videos">
+        <button type="button" data-tab="hot" aria-pressed="true">Popular recent</button><button type="button" data-tab="new" aria-pressed="false">Newest</button><button type="button" data-tab="top" aria-pressed="false">All-time</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="view room wine" id="view-remixes" hidden>
+    <div class="wrap">
+      <div class="head"><h1 tabindex="-1">Remixes</h1><canvas class="scene" data-anim="vinyl"></canvas></div>
+      <p class="lead">Pick a song, then flip the switches to get that version. The room changes with you.</p>
       <div class="mixer">
         <div id="songs" role="group" aria-label="Song"></div>
         <div class="deck">
@@ -55,55 +61,43 @@
     </div>
   </section>
 
-  <section class="videos" id="videos">
+  <section class="view room" id="view-playlists" hidden>
     <div class="wrap">
-      <div class="head"><h2>From the channel</h2>
-        <div class="tabs" role="group" aria-label="Sort videos">
-          <button type="button" data-tab="hot" aria-pressed="true">Popular recent</button><button type="button" data-tab="new" aria-pressed="false">Newest</button><button type="button" data-tab="top" aria-pressed="false">All-time</button>
-        </div></div>
-      <div id="grid"></div>
-      <p class="fine" id="grid-note"></p>
+      <div class="head"><h1 tabindex="-1">Playlists</h1><canvas class="scene" data-anim="rain"></canvas></div>
+      <p class="lead">Every version of a song in one playlist.</p>
+      <ul class="grid" id="playlist-grid"></ul>
     </div>
   </section>
 
-  <section class="links" id="links">
+  <section class="view room dark" id="view-gaming" hidden>
     <div class="wrap">
-      <h2>All my links</h2>
-      <div class="linkcols"><ul id="linklist"></ul>
-        <div><h3>Every version, by song</h3><ul id="playlists"></ul></div></div>
+      <div class="head"><h1 tabindex="-1">Gaming</h1><canvas class="scene" data-anim="gate"></canvas></div>
+      <div class="split"><p class="lead">Fun, action and chaos from the gaming channel.</p><a class="btn" href="https://www.youtube.com/@huskyganster_gaming" target="_blank" rel="noopener">Open the gaming channel</a></div>
+      <div class="grid" id="games"></div>
     </div>
   </section>
 
-  <section class="sounds" id="sounds">
+  <section class="view room" id="view-tiktok" hidden>
     <div class="wrap">
-      <h2>Sounds</h2>
-      <p class="lead">Original loops made in code for this site. They react to the S, R and I switches while they play.</p>
-      <div id="loops"></div>
-      <div class="head" id="sfx"><h2>SFX board</h2><p class="fine">Tap a pad, or use the keys while the board is on screen.</p></div>
-      <div id="pads"></div>
+      <div class="billboard"><canvas data-anim="drive"></canvas>
+        <div><h1 tabindex="-1">TikTok</h1><p>@huskyganster</p><a class="btn huge" href="https://tiktok.com/@huskyganster" target="_blank" rel="noopener">Watch on TikTok</a></div></div>
     </div>
   </section>
 
-  <section class="lab" id="vfx-lab">
+  <section class="view room rose" id="view-linktree" hidden>
     <div class="wrap">
-      <h2>VFX lab</h2>
-      <p class="lead">Each one plays across the whole screen. Turn on reverb for trails, or slowed for slow motion.</p>
-      <div id="fx"></div>
-      <h2 id="animations">Pixel animations</h2>
-      <p class="lead" id="anim-lead">Original loops, drawn pixel by pixel. Save any of them as a five-second clip.</p>
-      <div id="anims"></div>
+      <div class="head"><h1 tabindex="-1">Linktree</h1><button id="husky" type="button" aria-label="Make the husky howl"><canvas class="scene" data-anim="husky"></canvas></button></div>
+      <ul id="linklist"></ul>
     </div>
   </section>
+
+  <footer hidden><div class="wrap">
+    <h2>Try another door</h2>
+    <nav id="more" aria-label="Other doors"></nav>
+    <p>Songs belong to their original artists. The remixes are fan edits for listening only.</p>
+  </div></footer>
 </main>
-<footer><div class="wrap">
-  <p><b>Huskyganster</b> Songs belong to their original artists. The remixes are fan edits for listening only.</p>
-  <a href="#home">Back to the portal</a>
-</div></footer>
-</div>
 
-<aside class="modes" aria-label="Site switches"><span>Site mode</span>
-  <button type="button" data-k="S" aria-pressed="false" aria-label="Slowed">S</button><button type="button" data-k="R" aria-pressed="true" aria-label="Reverb">R</button><button type="button" data-k="I" aria-pressed="false" aria-label="Instrumental">I</button>
-</aside>
 <canvas id="vfx" aria-hidden="true"></canvas>
 <dialog id="player" aria-labelledby="player-title">
   <div class="screen"></div>

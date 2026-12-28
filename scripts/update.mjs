@@ -8,6 +8,7 @@ await import("../data/site.js");
 await import("../data/videos.js");
 const site = globalThis.HG_SITE;
 const pool = new Map(globalThis.HG_VIDEOS.videos.map(v => [v.id, v]));
+const games = new Map((globalThis.HG_VIDEOS.games ?? []).map(v => [v.id, v]));
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const decode = s => s.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (m, d, h, n) =>
@@ -28,32 +29,26 @@ export function parseFeed(xml) {
   }).filter(v => v.id && v.title);
 }
 
-const key = site.channelId.slice(2);
-const feeds = [
-  `channel_id=${site.channelId}`,
-  `playlist_id=UULP${key}`, // most viewed videos
-  ...site.playlists.map(p => `playlist_id=${p.id}`)
+const top = id => `playlist_id=UULP${id.slice(2)}`; // a channel's most viewed videos
+const jobs = [
+  ...[`channel_id=${site.channelId}`, top(site.channelId), ...site.playlists.map(p => `playlist_id=${p.id}`)].map(q => [q, pool]),
+  ...[`channel_id=${site.gamingId}`, top(site.gamingId)].map(q => [q, games])
 ];
-
-let ok = 0;
-for (const q of feeds) {
+const results = await Promise.all(jobs.map(async ([q, into]) => {
   try {
     const r = await fetch(`https://www.youtube.com/feeds/videos.xml?${q}`, { signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    for (const v of parseFeed(await r.text())) {
-      const old = pool.get(v.id);
-      // Feeds can disagree by a few minutes, so keep the higher count.
-      pool.set(v.id, { ...old, ...v, views: Math.max(v.views, old?.views ?? 0) });
-    }
-    ok++;
-  } catch (err) {
-    console.warn(`Skipped ${q}: ${err.message}`);
-  }
+    return [parseFeed(await r.text()), into];
+  } catch (err) { console.warn(`Skipped ${q}: ${err.message}`); return null; }
+}));
+const good = results.filter(Boolean);
+if (!good.length) { console.error("No feed could be read. The old data was kept."); process.exit(1); }
+for (const [list, into] of good) for (const v of list) {
+  const old = into.get(v.id);
+  // Feeds can disagree by a few minutes, so keep the higher count.
+  into.set(v.id, { ...old, ...v, views: Math.max(v.views, old?.views ?? 0) });
 }
-if (!ok) { console.error("No feed could be read. The old data was kept."); process.exit(1); }
-
-const videos = [...pool.values()].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
-const text = "// Written by scripts/update.mjs. Do not edit by hand.\nglobalThis.HG_VIDEOS = {\"videos\":[\n"
-  + videos.map(v => JSON.stringify(v)).join(",\n") + "\n]};\n";
+const rows = m => [...m.values()].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)).map(v => JSON.stringify(v)).join(",\n");
+const text = `// Written by scripts/update.mjs. Do not edit by hand.\nglobalThis.HG_VIDEOS = {"videos":[\n${rows(pool)}\n],"games":[\n${rows(games)}\n]};\n`;
 if (text !== await readFile(OUT, "utf8")) await writeFile(OUT, text);
-console.log(`${videos.length} videos from ${ok}/${feeds.length} feeds -> ${fileURLToPath(OUT)}`);
+console.log(`${pool.size} videos and ${games.size} gaming videos from ${good.length}/${jobs.length} feeds -> ${fileURLToPath(OUT)}`);

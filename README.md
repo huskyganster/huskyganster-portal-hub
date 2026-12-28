@@ -1,16 +1,16 @@
 # Huskyganster portal hub
 
-An animated home for everything Huskyganster: remixes, links, sounds, SFX, VFX and pixel animations, in wine red, midnight purple, dark purple and rose gold.
+A pixel dungeon for everything Huskyganster, in wine red, midnight purple, dark purple and rose gold.
 
-## What's in it
+## How it works
 
-- **Heart portal**: a live pixel shader shaped like the channel avatar. Tap it.
-- **Versions**: pick a song and flip S (slowed), R (reverb) and I (instrumental) to get that exact video. The switches also change the site's speed, echo and loops.
-- **Videos**: popular recent, newest and all-time, played on the page.
-- **Links**: YouTube, TikTok, gaming channel, Linktree and every "All Versions" playlist.
-- **Sounds and SFX**: 3 loops and 12 one-shots, made in code. Each one saves as a WAV.
-- **VFX lab**: 8 full-screen effects.
-- **Pixel animations**: 6 loops that save as five-second clips.
+1. **The portal**: a live heart-shaped portal. Press Enter portal.
+2. **The hall**: six dungeon doors. They open a crack when you point at them and swing open when you click.
+3. **The rooms**: YouTube, Remixes, Playlists, Gaming, TikTok and Linktree. Go back to the hall any time with the button, the browser's Back button or Escape.
+
+Ambient music plays in the background, and clicks, doors and room changes have their own sounds and effects. All audio is made in code, so there are no samples in it.
+
+Browsers block sound until a visitor's first click, tap or key press. The site tries to play straight away; if the browser says no, the music starts on that first press, which is Enter portal at the latest.
 
 ## Open it
 
@@ -28,9 +28,10 @@ Then open http://localhost:4173. There is nothing to install besides Node.js.
 | --- | --- |
 | Links, playlists, channel totals | `data/site.js` |
 | Colours | the `:root` block in `css/style.css` |
-| Loops and SFX | `js/audio.js` |
+| Doors: names, order, colours, effects | `ROOMS` at the top of `js/main.js` |
+| Music and SFX | `js/audio.js` |
 | Screen effects | `js/vfx.js` |
-| Pixel animations | `js/anims.js` |
+| Pixel scenes and door art | `js/anims.js` |
 
 New uploads titled like `Song name (S+R)` join the version switches once a song has two versions.
 
