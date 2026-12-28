@@ -6,10 +6,23 @@ globalThis.HG_SITE = {
   stats: { subscribers: 2390, views: 2516080, videos: 406, asOf: "2026-12-27" },
   // How far back "Popular recent" looks, in days.
   recentDays: 210,
+  roblox: "https://www.roblox.com/users/179846949/profile",
+  discord: "https://discord.com/users/527464902399623186",
+  about: {
+    welcome: "Thanks for stopping by. I hope you find what you're looking for, or a version of a song that hits different.",
+    facts: [
+      { id: "name",    title: "The name",            text: "It started way back, somewhere between 2010 and 2015. I liked huskies and thought \"gangster\" was badass, but I didn't wanna be a gangster, so I put \"ganster\"." },
+      { id: "reverb",  title: "Why slowed and reverb", text: "There was this song, I don't remember which one, but it brought me to life. I feel like some songs are just better slowed or with reverb." },
+      { id: "artists", title: "Top artists",         text: "Chris Brown, The Marías, Jadu Heart" },
+      { id: "games",   title: "Top games",           text: "Cyberpunk 2077, Baldur's Gate 3, GTA VI" }
+    ]
+  },
   links: [
     { icon: "tree",  title: "Linktree",           note: "linktr.ee/huskyganster",             url: "https://linktr.ee/huskyganster" },
     { icon: "play",  title: "YouTube",            note: "@huskyganster, new versions daily",  url: "https://www.youtube.com/@huskyganster" },
     { icon: "note",  title: "TikTok",             note: "@huskyganster",                      url: "https://tiktok.com/@huskyganster" },
+    { icon: "cube",  title: "Roblox",             note: "Add me: Huskyganster",               url: "https://www.roblox.com/users/179846949/profile" },
+    { icon: "chat",  title: "Discord",            note: "Add me",                             url: "https://discord.com/users/527464902399623186" },
     { icon: "pad",   title: "Gaming channel",     note: "@huskyganster_gaming",               url: "https://www.youtube.com/@huskyganster_gaming" },
     { icon: "bell",  title: "Subscribe",          note: "Get the next drop",                  url: "https://www.youtube.com/@huskyganster?sub_confirmation=1" }
   ],

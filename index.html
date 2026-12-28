@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Huskyganster portal</title>
-<meta name="description" content="Enter the portal and pick a door: remixes, YouTube, gaming, TikTok and every Huskyganster link.">
+<meta name="description" content="Enter the portal and pick a door: YouTube, TikTok, Roblox, Discord, About me and every Huskyganster link.">
 <meta name="theme-color" content="#120a24">
 <meta property="og:title" content="Huskyganster portal">
 <meta property="og:description" content="Enter the portal and pick a door.">
@@ -32,40 +32,44 @@
     <nav id="door-list" aria-label="Doors"></nav>
   </section>
 
-  <section class="view room" id="view-youtube" hidden>
-    <div class="wrap">
-      <div class="head"><h1 tabindex="-1">YouTube</h1><canvas class="scene" data-anim="beat"></canvas></div>
-      <div class="split"><dl id="stats"></dl><a class="btn" href="https://www.youtube.com/@huskyganster?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div>
-      <div class="tabs" role="group" aria-label="Sort videos">
-        <button type="button" data-tab="hot" aria-pressed="true">Popular recent</button><button type="button" data-tab="new" aria-pressed="false">Newest</button><button type="button" data-tab="top" aria-pressed="false">All-time</button>
-      </div>
-      <div class="grid" id="grid"></div>
-    </div>
+  <section class="view hall deep" id="view-youtube" hidden>
+    <div class="floor" aria-hidden="true"></div>
+    <h1 tabindex="-1">YouTube</h1>
+    <nav id="youtube-doors" aria-label="YouTube rooms"></nav>
   </section>
 
-  <section class="view room wine" id="view-remixes" hidden>
+  <section class="view room" id="view-music" data-panel="music" hidden>
     <div class="wrap">
-      <div class="head"><h1 tabindex="-1">Remixes</h1><canvas class="scene" data-anim="vinyl"></canvas></div>
-      <p class="lead">Pick a song, then flip the switches to get that version. The room changes with you.</p>
-      <div class="mixer">
-        <div id="songs" role="group" aria-label="Song"></div>
-        <div class="deck">
-          <div class="switches" role="group" aria-label="Version">
-            <button type="button" data-k="S" aria-pressed="false"><b>S</b><span>Slowed</span></button>
-            <button type="button" data-k="R" aria-pressed="true"><b>R</b><span>Reverb</span></button>
-            <button type="button" data-k="I" aria-pressed="false"><b>I</b><span>Instrumental</span></button>
+      <div class="head"><h1 tabindex="-1">Music</h1><canvas class="scene" data-anim="vinyl"></canvas></div>
+      <nav class="tabs panels" aria-label="Music room"><a href="#music" data-panel-link="music">Videos</a><a href="#remixes" data-panel-link="remixes">Remixes</a><a href="#playlists" data-panel-link="playlists">Playlists</a></nav>
+
+      <div class="panel" id="panel-music">
+        <div class="split"><dl id="stats"></dl><a class="btn" href="https://www.youtube.com/@huskyganster?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div>
+        <div class="tabs small" role="group" aria-label="Sort videos">
+          <button type="button" data-tab="hot" aria-pressed="true">Popular recent</button><button type="button" data-tab="new" aria-pressed="false">Newest</button><button type="button" data-tab="top" aria-pressed="false">All-time</button>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div class="panel" id="panel-remixes" hidden>
+        <p class="lead">Pick a song, then flip the switches to get that version. The room changes with you.</p>
+        <div class="mixer">
+          <div id="songs" role="group" aria-label="Song"></div>
+          <div class="deck">
+            <div class="switches" role="group" aria-label="Version">
+              <button type="button" data-k="S" aria-pressed="false"><b>S</b><span>Slowed</span></button>
+              <button type="button" data-k="R" aria-pressed="true"><b>R</b><span>Reverb</span></button>
+              <button type="button" data-k="I" aria-pressed="false"><b>I</b><span>Instrumental</span></button>
+            </div>
+            <div id="result" aria-live="polite"></div>
           </div>
-          <div id="result" aria-live="polite"></div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="view room" id="view-playlists" hidden>
-    <div class="wrap">
-      <div class="head"><h1 tabindex="-1">Playlists</h1><canvas class="scene" data-anim="rain"></canvas></div>
-      <p class="lead">Every version of a song in one playlist.</p>
-      <ul class="grid" id="playlist-grid"></ul>
+      <div class="panel" id="panel-playlists" hidden>
+        <p class="lead">Every version of a song in one playlist.</p>
+        <ul class="grid" id="playlist-grid"></ul>
+      </div>
     </div>
   </section>
 
@@ -84,6 +88,32 @@
     </div>
   </section>
 
+  <section class="view room" id="view-roblox" hidden>
+    <div class="wrap">
+      <div class="billboard profile"><canvas data-anim="blocks"></canvas>
+        <div><h1 tabindex="-1">Roblox</h1><p>Huskyganster</p><dl class="stats" id="roblox-stats"></dl><a class="btn huge" id="roblox-add" target="_blank" rel="noopener">Add me on Roblox</a></div>
+        <img id="roblox-avatar" src="assets/roblox-avatar.png" alt="Huskyganster's Roblox avatar" width="420" height="420"></div>
+    </div>
+  </section>
+
+  <section class="view room" id="view-discord" hidden>
+    <div class="wrap">
+      <div class="billboard profile"><canvas data-anim="chat"></canvas>
+        <div><h1 tabindex="-1">Discord</h1><p>Huskyganster</p><a class="btn huge" id="discord-add" target="_blank" rel="noopener">Add me on Discord</a></div>
+        <img class="logo" src="assets/heart.svg" alt="" width="300" height="300"></div>
+    </div>
+  </section>
+
+  <section class="view room dark" id="view-about" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Huskyganster</h1>
+      <p class="welcome" id="about-welcome"></p>
+      <div class="den"><canvas data-anim="den"></canvas><div id="spots"></div></div>
+      <p class="caption" id="about-caption" aria-live="polite">Tap something in the room.</p>
+      <dl id="about-list"></dl>
+    </div>
+  </section>
+
   <section class="view room rose" id="view-linktree" hidden>
     <div class="wrap">
       <div class="head"><h1 tabindex="-1">Linktree</h1><button id="husky" type="button" aria-label="Make the husky howl"><canvas class="scene" data-anim="husky"></canvas></button></div>
@@ -98,6 +128,25 @@
   </div></footer>
 </main>
 
+<div id="food" aria-hidden="true"><canvas width="12" height="12"></canvas></div>
+<div id="aurora" hidden>
+  <button id="aurora-body" type="button" aria-label="Aurora, the helper" aria-haspopup="dialog" aria-expanded="false"><canvas></canvas></button>
+</div>
+<div id="bubble" role="dialog" aria-label="Aurora" hidden><p></p><div class="choices"></div></div>
+
+<aside id="settings">
+  <button id="settings-bar" type="button" aria-expanded="false" aria-controls="settings-panel">Settings</button>
+  <div id="settings-panel" hidden>
+    <label for="set-music">Background music <output id="out-music"></output></label><input id="set-music" type="range" min="0" max="100" step="5">
+    <label for="set-sfx">SFX, clicks and doors <output id="out-sfx"></output></label><input id="set-sfx" type="range" min="0" max="100" step="5">
+    <span id="vfx-label">VFX, sparks and shakes</span>
+    <div class="pick" role="group" aria-labelledby="vfx-label"><button type="button" data-vfx="full">Full</button><button type="button" data-vfx="less">Less</button><button type="button" data-vfx="off">Off</button></div>
+    <span id="aurora-label">Aurora, the helper</span>
+    <div class="pick" role="group" aria-labelledby="aurora-label"><button type="button" data-helper="on">On</button><button type="button" data-helper="off">Off</button></div>
+    <button id="settings-reset" class="btn ghost" type="button">Reset settings</button>
+  </div>
+</aside>
+
 <canvas id="vfx" aria-hidden="true"></canvas>
 <dialog id="player" aria-labelledby="player-title">
   <div class="screen"></div>
@@ -107,10 +156,13 @@
 <noscript><p class="nojs">This page needs JavaScript. My links are at <a href="https://linktr.ee/huskyganster">linktr.ee/huskyganster</a>.</p></noscript>
 <script src="data/site.js"></script>
 <script src="data/videos.js"></script>
+<script src="data/roblox.js"></script>
 <script src="js/portal.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/vfx.js"></script>
 <script src="js/anims.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/main.js"></script>
+<script src="js/aurora.js"></script>
 </body>
 </html>

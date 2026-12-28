@@ -1,11 +1,11 @@
 // Written by scripts/update.mjs. Do not edit by hand.
 globalThis.HG_VIDEOS = {"videos":[
-{"id":"KRfa9BXZlLc","title":"No One Noticed (S+R)","date":"2026-12-27","views":211,"artist":"The Marías"},
+{"id":"KRfa9BXZlLc","title":"No One Noticed (S+R)","date":"2026-12-27","views":213,"artist":"The Marías"},
 {"id":"lcsbt-ipdpw","title":"wutiwant (S+I)","date":"2026-12-27","views":14,"artist":"saraunh0ly"},
 {"id":"mGoRmK31bak","title":"No One Noticed (S)","date":"2026-12-27","views":1,"artist":"The Marías"},
 {"id":"VeCR7CZNtqE","title":"No One Noticed (R)","date":"2026-12-27","views":40,"artist":"The Marías"},
 {"id":"wQJ_IR4Mglk","title":"wutiwant (R+I)","date":"2026-12-27","views":4,"artist":"saraunh0ly"},
-{"id":"-eawvAjL7Rc","title":"wutiwant (S+R+I)","date":"2026-12-26","views":24,"artist":"saraunh0ly"},
+{"id":"-eawvAjL7Rc","title":"wutiwant (S+R+I)","date":"2026-12-26","views":25,"artist":"saraunh0ly"},
 {"id":"ApzLSa80phE","title":"wutiwant (S+R)","date":"2026-12-26","views":124,"artist":"saraunh0ly"},
 {"id":"GyTJ2WEjBPc","title":"wutiwant (I)","date":"2026-12-26","views":27,"artist":"saraunh0ly"},
 {"id":"iyF5uwabqsg","title":"wutiwant (S)","date":"2026-12-26","views":28,"artist":"saraunh0ly"},
@@ -13,7 +13,7 @@ globalThis.HG_VIDEOS = {"videos":[
 {"id":"by0HihxRQ6U","title":"In the End (S+I)","date":"2026-12-25","views":50,"artist":"Linkin Park"},
 {"id":"E3yVlnGi1Xo","title":"In the End (S+R)","date":"2026-12-25","views":128,"artist":"Linkin Park"},
 {"id":"mxCeH6BmF8w","title":"In the End (R+I)","date":"2026-12-25","views":41,"artist":"Linkin Park"},
-{"id":"SThPzRvIBgM","title":"In the End (R)","date":"2026-12-25","views":81,"artist":"Linkin Park"},
+{"id":"SThPzRvIBgM","title":"In the End (R)","date":"2026-12-25","views":82,"artist":"Linkin Park"},
 {"id":"w36KA1xLKK4","title":"In the End (S+R+I)","date":"2026-12-25","views":53,"artist":"Linkin Park"},
 {"id":"__NP5iIfsHs","title":"teen romance (S+I)","date":"2026-12-24","views":8,"artist":"Lil Peep & Lederrick"},
 {"id":"gdtp2KeJTcg","title":"teen romance (S+R+I)","date":"2026-12-24","views":27,"artist":"Lil Peep & Lederrick"},

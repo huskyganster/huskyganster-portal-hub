@@ -1,4 +1,4 @@
-// Pixel scenes on 96x60 canvases, and the dungeon doors that open onto them.
+// v3.0.0  Pixel scenes on 96x60 canvases, and the dungeon doors that open onto them.
 (() => {
   const HG = globalThis.HG;
   const W = 96, H = 60;
@@ -42,6 +42,27 @@
       box(c, C.dark, 0, 0, W, H); for (let i = 0; i < 12; i++) { const h = 14 + i * 29 % 26; box(c, C.mid, i * 8, H - h, 8, h); for (let y = H - h + 3; y < H; y += 5) if ((i * 5 + y + Math.floor(t * .5 + i)) % 4 < 1.5) box(c, i % 3 ? C.rose : C.red, i * 8 + 2 + y % 3, y, 2, 2); }
       for (let i = 0; i < 34; i++) { const y = (i * 17.3 + t * (28 + i % 5 * 9)) % 70 - 6; box(c, i % 4 ? C.vio : C.pale, i * 41 % W, y, 1, 3 + i % 3); }
       box(c, C.wine, 0, 0, W, 3); box(c, C.wine, 0, H - 4, W, 4); box(c, C.wine, 0, 0, 3, H); box(c, C.wine, W - 3, 0, 3, H); box(c, C.wine, 47, 0, 3, H); box(c, C.wine, 0, 28, W, 2);
+    } },
+    blocks: { draw(c, t) {
+      box(c, C.dark, 0, 0, W, H); disc(c, C.vio, 78, 12, 7); for (let i = 0; i < 3; i++) { const x = (i * 41 + t * 3) % 120 - 20; box(c, "#3a2360", x, 8 + i * 7, 18, 3); box(c, "#3a2360", x + 4, 6 + i * 7, 9, 2); }
+      const off = t * 14, top = k => [44, 38, 42, 34, 40][((k % 5) + 5) % 5];
+      for (let k = Math.floor(off / 24) - 1; k < off / 24 + 5; k++) { const x = k * 24 - off, y = top(k); box(c, k % 2 ? C.wine : C.pur, x, y, 17, 60 - y); box(c, k % 2 ? C.red : C.vio, x, y, 17, 3); for (let s = 2; s < 15; s += 5) box(c, C.rose, x + s, y - 1, 3, 1); }
+      const px = 30, u = (off + px) / 24, k = Math.floor(u), f = u - k, a = top(k), b2 = top(k + 1), air = Math.max(0, (f - .45) / .55), y = (f < .45 ? a : a + (b2 - a) * air) - Math.sin(air * Math.PI) * 12 - 15, sw = air > 0 ? 2 : Math.floor(t * 8) % 2;
+      box(c, C.pale, px + 2, y, 5, 4); box(c, C.mid, px + 3, y + 1); box(c, C.mid, px + 5, y + 1); box(c, C.red, px + 1, y + 4, 7, 5); box(c, C.pale, px - 1, y + 4 - (air > 0 ? 3 : 0), 2, 5); box(c, C.pale, px + 8, y + 4 - (air > 0 ? 3 : 0), 2, 5); box(c, C.rose, px + 1, y + 9, 3, 5 - sw); box(c, C.rose, px + 5, y + 9, 3, 3 + sw);
+    } },
+    chat: { draw(c, t) {
+      box(c, C.mid, 0, 0, W, H); for (let i = 0; i < 20; i++) if ((i * 7 + Math.floor(t * 1.5)) % 4) box(c, C.pur, i * 37 % W, i * 23 % H);
+      [[8, 7, 40, C.pur], [44, 24, 44, C.wine], [12, 41, 36, C.pur]].forEach(([x, y, w, col], i) => { const q = (t * .5 + 3 - i * .55) % 3.2; if (q > 2.6) return; const up = q < .15 ? 3 : 0; box(c, col, x + 1, y + up, w - 2, 13); box(c, col, x, y + 1 + up, w, 11); box(c, col, i === 1 ? x + w - 7 : x + 4, y + 13 + up, 3, 2);
+        if (q < .8) for (let d = 0; d < 3; d++) box(c, C.pale, x + w / 2 - 7 + d * 5, y + 5 + up - (Math.floor(t * 6) % 3 === d ? 2 : 0), 3, 3); else if (i === 1) heart(c, C.rose, x + w / 2, y + 6 + up, 1.0001); else { box(c, C.rose, x + 5, y + 4 + up, w - 16, 2); box(c, C.rose, x + 5, y + 8 + up, w - 24, 2); } });
+    } },
+    den: { draw(c, t) {
+      box(c, "#2a1750", 0, 0, W, 44); for (let y = 0; y < 44; y += 6) for (let x = (y / 6 % 2) * 6; x < W; x += 12) box(c, C.dark, x, y, 1, 5); for (let y = 5; y < 44; y += 6) box(c, C.dark, 0, y, W, 1);
+      box(c, C.wine, 0, 44, W, 16); for (let x = 0; x < W; x += 12) box(c, "#3d0b1c", x, 44, 1, 16); box(c, C.pur, 24, 50, 48, 7); box(c, C.vio, 26, 51, 44, 1); box(c, C.vio, 26, 55, 44, 1);
+      const p = t % 1.2 < .15; c.globalAlpha = .16; disc(c, C.red, 48, 14, p ? 15 : 13); disc(c, C.red, 48, 14, 10); c.globalAlpha = 1; heart(c, C.rose, 48, 14, 3); heart(c, p ? "#c23a63" : C.red, 48, 14, 2);
+      box(c, "#3b2a4d", 4, 34, 28, 3); box(c, "#3b2a4d", 6, 37, 2, 11); box(c, "#3b2a4d", 28, 37, 2, 11); box(c, C.wine, 7, 29, 22, 5); for (let r = 0; r < 3; r++) box(c, C.mid, 9 + r, 28 - r, 14 - r * 2, 1); box(c, Math.floor(t * 4) % 2 ? C.vio : C.rose, 13, 27, 2, 1); box(c, C.rose, 25, 25, 1, 5); box(c, C.rose, 20, 25, 5, 1);
+      box(c, "#3b2a4d", 64, 37, 28, 3); box(c, "#3b2a4d", 66, 40, 2, 9); box(c, "#3b2a4d", 88, 40, 2, 9); box(c, C.mid, 66, 18, 24, 16); box(c, C.pur, 67, 19, 22, 14); box(c, C.mid, 76, 34, 4, 3);
+      for (let i = 0; i < 5; i++) box(c, i % 2 ? C.rose : C.red, 68 + i * 4, 32 - (3 + Math.abs(Math.sin(t * 1.7 + i)) * 7), 3, 3 + Math.abs(Math.sin(t * 1.7 + i)) * 7);
+      const b = Math.round(Math.sin(t * 2)); box(c, "#3a2360", 42, 50 + b, 12, 7 - b); box(c, C.pale, 45, 51 + b, 6, 6 - b); map(c, husky, { k: "#3a2360", p: C.red, w: C.pale, E: t % 4 < .15 ? "#3a2360" : C.mid, n: C.mid, m: C.rose }, 40, 37 + b, 1);
     } },
     gate: { draw(c, t) {
       box(c, C.wine, 0, 0, W, H); box(c, C.mid, 0, 48, W, 12); for (let x = 0; x < W; x += 6) box(c, C.dark, x, 48, 5, 2);
@@ -110,5 +131,5 @@
       if (!mortar && (y % 8 === 0 || rnd(x, y) > .93)) { c.fillStyle = "rgba(217,161,145,.09)"; c.fillRect(x, y, 1, 1); }
     } }).toDataURL();
   }
-  HG.anims = { mount, swing, bricks, pixel: map };
+  HG.anims = { box, mount, swing, bricks, pixel: map };
 })();

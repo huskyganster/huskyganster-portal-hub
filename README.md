@@ -6,7 +6,11 @@ A pixel dungeon for everything Huskyganster, in wine red, midnight purple, dark 
 
 1. **The portal**: a live heart-shaped portal. Press Enter portal.
 2. **The hall**: six dungeon doors. They open a crack when you point at them and swing open when you click.
-3. **The rooms**: YouTube, Remixes, Playlists, Gaming, TikTok and Linktree. Go back to the hall any time with the button, the browser's Back button or Escape.
+3. **The rooms**: YouTube, TikTok, Roblox, Discord, About me and Linktree. YouTube is a second hall with two doors: Music (videos, remixes and playlists) and Gaming. The Back button and Escape go up one level.
+
+**Settings** sits at the bottom of every screen: music and SFX volume, VFX (full, less, off) and Aurora on or off. Choices are kept in the visitor's browser.
+
+**Aurora** is a sleepy goth mechanic who roams the rooms. Tap her to feed her or ask for help; she walks visitors to the room they asked for. Her lines are pre-written, there is no AI behind her.
 
 Ambient music plays in the background, and clicks, doors and room changes have their own sounds and effects. All audio is made in code, so there are no samples in it.
 
@@ -26,22 +30,24 @@ Then open http://localhost:4173. There is nothing to install besides Node.js.
 
 | To change | Edit |
 | --- | --- |
-| Links, playlists, channel totals | `data/site.js` |
+| Links, playlists, channel totals, About me text | `data/site.js` |
 | Colours | the `:root` block in `css/style.css` |
 | Doors: names, order, colours, effects | `ROOMS` at the top of `js/main.js` |
 | Music and SFX | `js/audio.js` |
 | Screen effects | `js/vfx.js` |
 | Pixel scenes and door art | `js/anims.js` |
+| Aurora: look, lines, food, questions | `js/aurora.js` |
+| Settings bar | `js/settings.js`, defaults in `js/portal.js` |
 
 New uploads titled like `Song name (S+R)` join the version switches once a song has two versions.
 
-## Refresh the videos
+## Refresh the videos and Roblox profile
 
 ```
 npm run update
 ```
 
-This reads YouTube's public feeds, so it needs no API key. Subscriber, view and video totals are not in those feeds; change them in `data/site.js`.
+This reads YouTube's public feeds and Roblox's public profile data (counts and avatar), so it needs no API key. Subscriber, view and video totals are not in those feeds; change them in `data/site.js`.
 
 ## Put it online
 

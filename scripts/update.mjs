@@ -52,3 +52,23 @@ const rows = m => [...m.values()].sort((a, b) => b.date.localeCompare(a.date) ||
 const text = `// Written by scripts/update.mjs. Do not edit by hand.\nglobalThis.HG_VIDEOS = {"videos":[\n${rows(pool)}\n],"games":[\n${rows(games)}\n]};\n`;
 if (text !== await readFile(OUT, "utf8")) await writeFile(OUT, text);
 console.log(`${pool.size} videos and ${games.size} gaming videos from ${good.length}/${jobs.length} feeds -> ${fileURLToPath(OUT)}`);
+
+// Roblox: public counts and a saved copy of the avatar. A failure here keeps the old files.
+try {
+  const id = site.roblox.match(/users\/(\d+)/)[1];
+  const get = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`); return r; };
+  const json = async url => (await get(url)).json();
+  const count = kind => json(`https://friends.roblox.com/v1/users/${id}/${kind}/count`).then(d => { if (!Number.isInteger(d.count)) throw new Error(`no ${kind} count`); return d.count; });
+  const [user, friends, followers, following, shot] = await Promise.all([
+    json(`https://users.roblox.com/v1/users/${id}`), count("friends"), count("followers"), count("followings"),
+    json(`https://thumbnails.roblox.com/v1/users/avatar?userIds=${id}&size=420x420&format=Png&isCircular=false`)
+  ]);
+  const data = { friends, followers, following, since: user.created.slice(0, 4) };
+  await writeFile(new URL("../data/roblox.js", import.meta.url), `// Written by scripts/update.mjs. Do not edit by hand.\nglobalThis.HG_ROBLOX = ${JSON.stringify(data)};\n`);
+  const pic = new URL(shot.data[0].imageUrl);
+  if (pic.protocol !== "https:" || !pic.hostname.endsWith(".rbxcdn.com")) throw new Error("unexpected avatar address");
+  const bytes = Buffer.from(await (await get(pic.href)).arrayBuffer());
+  if (bytes.readUInt32BE(0) !== 0x89504e47) throw new Error("avatar is not a PNG");
+  await writeFile(new URL("../assets/roblox-avatar.png", import.meta.url), bytes);
+  console.log(`Roblox: ${friends} friends, ${followers} followers, avatar ${bytes.length} bytes`);
+} catch (err) { console.warn(`Roblox kept as it was: ${err.message}`); }

@@ -1,9 +1,16 @@
-// The heart portal: a pixel shader built on the 7x6 heart from the channel avatar.
+// v3.0.0  The heart portal: a pixel shader built on the 7x6 heart from the channel avatar.
 (() => {
   const HG = globalThis.HG = globalThis.HG || {};
   HG.HEART = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
   HG.speed = 1;      // S switch: 0.45 when slowed
   HG.reverb = false; // R switch
+  HG.DEFAULTS = { music: 70, sfx: 70, vfx: "full", aurora: true };
+  HG.settings = { ...HG.DEFAULTS };
+  try {
+    const old = JSON.parse(localStorage.getItem("hg-settings")) ?? {}, pct = v => Number.isFinite(v) && v >= 0 && v <= 100;
+    if (pct(old.music)) HG.settings.music = old.music; if (pct(old.sfx)) HG.settings.sfx = old.sfx;
+    if (["full", "less", "off"].includes(old.vfx)) HG.settings.vfx = old.vfx; if (typeof old.aurora === "boolean") HG.settings.aurora = old.aurora;
+  } catch {}
   HG.level = 0;      // loudness of the running loop, 0..1
   HG.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

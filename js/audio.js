@@ -1,11 +1,12 @@
-// Every sound here is synthesised in the browser. No samples, no copyrighted audio.
+// v3.0.0  Every sound here is synthesised in the browser. No samples, no copyrighted audio.
 (() => {
   const HG = globalThis.HG;
   const RATE = 44100;
-  let ctx, master, dry, wet, band, meter, bins;
+  let ctx, master, dry, wet, band, fxBus, meter, bins;
   let muted = false;
   try { muted = localStorage.getItem("hg-muted") === "1"; } catch {}
 
+  const curve = v => (v / 70) ** 1.6; // slider position to loudness: 70 is the normal level
   function boot() {
     if (!ctx) {
       ctx = new AudioContext();
@@ -16,6 +17,7 @@
       meter = ctx.createAnalyser(); meter.fftSize = 256; bins = new Uint8Array(meter.frequencyBinCount);
       dry.connect(comp); wet.connect(room).connect(comp);
       band = ctx.createGain(); band.gain.value = 0; band.connect(dry); band.connect(wet); band.connect(meter);
+      fxBus = ctx.createGain(); fxBus.gain.value = curve(HG.settings.sfx); fxBus.connect(dry); fxBus.connect(wet);
       comp.connect(master).connect(ctx.destination);
       applyMode();
     }
@@ -68,6 +70,10 @@
     thunder: [2.6, (c, o) => { noise(c, o, { type: "highpass", d: .14, f: 1800, g: .5 }); noise(c, o, { type: "lowpass", t: .05, d: 2.4, f: 700, to: 60, g: 1 }); }],
     door: [1.5, (c, o) => { noise(c, o, { type: "lowpass", d: 1.1, a: .15, f: 260, to: 120, g: 1 }); tone(c, o, { type: "square", f: 66, to: 121, d: .75, a: .1, g: .14, lp: 800 }); tone(c, o, { type: "sawtooth", f: 210, to: 330, t: .12, d: .5, a: .15, g: .05, lp: 1300 }); tone(c, o, { f: 88, to: 34, t: .8, d: .6, g: .9 }); noise(c, o, { t: .8, d: .12, f: 500, g: .6 }); }],
     peek: [.14, (c, o) => { tone(c, o, { type: "triangle", f: 294, to: 392, d: .12, g: .1 }); noise(c, o, { type: "lowpass", d: .1, f: 400, g: .12 }); }],
+    blip: [.09, (c, o) => { tone(c, o, { f: 587, to: 660, d: .08, a: .012, g: .09 }); tone(c, o, { type: "triangle", f: 294, d: .07, a: .01, g: .04 }); }],
+    crunch: [.75, (c, o) => [0, .24, .5].forEach((t, i) => { noise(c, o, { t, d: .09, f: 2300 - i * 400, q: .8, g: .5 }); noise(c, o, { t: t + .03, d: .06, type: "lowpass", f: 700, g: .4 }); })],
+    slurp: [.8, (c, o) => { noise(c, o, { d: .6, a: .2, f: 700, to: 2600, q: 5, g: .5 }); tone(c, o, { f: 240, to: 620, t: .55, d: .18, g: .18 }); }],
+    drip: [.3, (c, o) => { tone(c, o, { type: "triangle", f: 700, to: 220, d: .22, g: .25 }); noise(c, o, { t: .12, d: .08, f: 500, g: .4 }); }],
     tick: [.06, (c, o) => tone(c, o, { type: "square", f: 660, to: 440, d: .05, g: .12 })],
     on: [.16, (c, o) => { tone(c, o, { type: "square", f: 330, d: .06, g: .12 }); tone(c, o, { type: "square", f: 495, t: .06, d: .09, g: .12 }); }],
     off: [.16, (c, o) => { tone(c, o, { type: "square", f: 495, d: .06, g: .12 }); tone(c, o, { type: "square", f: 330, t: .06, d: .09, g: .12 }); }]
@@ -80,10 +86,10 @@
     })();
   }
   // quiet: for hover sounds, which must not pile up before the browser allows audio.
-  async function play(name, quiet) {
+  async function play(name, quiet, pitch = 1) {
     if (muted || !ctx || (quiet && ctx.state !== "running")) return;
     const buf = await render(name), s = ctx.createBufferSource();
-    s.buffer = buf; s.playbackRate.value = rate(); s.connect(dry); s.connect(wet); s.start();
+    s.buffer = buf; s.playbackRate.value = rate() * pitch; s.connect(fxBus); s.start();
   }
 
   /* ---- background music: a cold, dreamy 56-second loop in two layers, written for this site.
@@ -135,7 +141,7 @@
     return out;
   }
   let src = [], tune, ducked = false;
-  const volume = (t = .6) => band.gain.setTargetAtTime(ducked ? 0 : 1.25, ctx.currentTime, t);
+  const volume = (t = .6) => band.gain.setTargetAtTime(ducked ? 0 : 1.25 * curve(HG.settings.music), ctx.currentTime, t);
   async function music() {
     boot();
     tune = ctx.createGain(); tune.connect(band); applyMode(); follow();
@@ -173,8 +179,9 @@
   }
   HG.audio = {
     play, applyMode, setMuted, get muted() { return muted; },
-    get state() { return { ctx: ctx?.state, layers: src.length, volume: band?.gain.value }; },
+    get state() { return { ctx: ctx?.state, layers: src.length, volume: band?.gain.value, sfx: fxBus?.gain.value }; },
     layer, // lets tests inspect the music
+    levels() { if (ctx) { volume(.08); fxBus.gain.setTargetAtTime(curve(HG.settings.sfx), ctx.currentTime, .03); } },
     duck(on) { ducked = on; if (ctx) volume(on ? .15 : .8); }
   };
   if (globalThis.AudioContext) music().catch(err => console.warn("Music unavailable:", err));
