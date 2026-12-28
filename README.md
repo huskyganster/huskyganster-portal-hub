@@ -43,6 +43,7 @@ Then open http://localhost:4173. There is nothing to install besides Node.js.
 | Aurora's room | `js/room.js` |
 | Lullaby and level music | `js/scores.js` |
 | Aurora's sprite sheet | `assets/aurora.webp`, 8 frames across, 15 rows, 112x122 each |
+| Aurora in pajamas, for her room | `assets/aurora-pajamas.webp`, the same frames in the same places. Asleep in bed is drawn in `js/room.js` |
 | Settings bar | `js/settings.js`, defaults in `js/portal.js` |
 
 New uploads titled like `Song name (S+R)` join the version switches once a song has two versions.

@@ -1,4 +1,4 @@
-// v2.1.0  Aurora: a sleepy goth mechanic who roams, eats, answers questions and walks visitors to rooms.
+// v2.2.0  Aurora: a sleepy goth mechanic who roams, eats, answers questions and walks visitors to rooms.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s);
   const root = $("#aurora"), body = $("#aurora-body"), cv = body.firstElementChild, bubble = $("#bubble"), line = bubble.querySelector("p"), choices = bubble.querySelector(".choices");
@@ -9,6 +9,10 @@
   cv.width = W; cv.height = H;
   const out = cv.getContext("2d"), sheet = new Image();
   sheet.onload = () => draw(); sheet.src = "assets/aurora.webp";
+  // The same frames in pajamas, worn everywhere in her own room. Loaded once the visitor is past the first screen.
+  const pajamas = new Image(); pajamas.onload = () => draw();
+  const cosy = () => HG.nav.at === "bedroom" && !HG.game?.active;
+  function pack() { if (!pajamas.src && HG.nav.at !== "gate") { pajamas.onerror = () => { pajamas.failed = true; draw(); }; pajamas.src = "assets/aurora-pajamas.webp"; } }
   // pose: [frames as row * 8 + column, frames per second]
   const at = (row, ...cols) => cols.map(c => row * 8 + c), OPEN = 88, BLINK = 89;
   const POSES = {
@@ -30,10 +34,11 @@
     return facing < 0 && (pose === "walk" || pose === "run") ? f + 8 : f;
   }
   function draw() {
-    if (!sheet.naturalWidth) return;
+    const wear = cosy() && !pajamas.failed ? pajamas : sheet;
+    if (!wear.naturalWidth) { out.clearRect(0, 0, W, H); return; }
     const f = pickFrame(), t = time - since;
     out.clearRect(0, 0, W, H);
-    out.drawImage(sheet, f % 8 * CW, (f >> 3) * CH, CW, CH, (W - CW) / 2, H - CH - 2 + (pose === "idle" && Math.sin(time * 1.7) > .3 ? 1 : 0), CW, CH);
+    out.drawImage(wear, f % 8 * CW, (f >> 3) * CH, CW, CH, (W - CW) / 2, H - CH - 2 + (pose === "idle" && Math.sin(time * 1.7) > .3 ? 1 : 0), CW, CH);
     if (pose === "eat") { const n = Math.max(0, 12 - Math.floor(t * 5)); out.imageSmoothingEnabled = false; if (n) out.drawImage(plate.canvas, 0, 0, n, 12, 58, 78, n * 2, 24); out.imageSmoothingEnabled = true; }
     if (HG.calm) return;
     if (pose === "sleep") { out.fillStyle = "#f3cfc2"; for (let i = 0, k = Math.floor(t * 1.2) % 3; i <= k; i++) { const s = 2 + i, a = 108 + i * 13, b = 44 - i * 14; out.fillRect(a, b, s * 4, s); out.fillRect(a + s * 2, b + s, s, s); out.fillRect(a + s, b + s * 2, s, s); out.fillRect(a, b + s * 3, s * 4, s); } }
@@ -109,11 +114,11 @@
     if (!await walk(r.x + r.width * .6, innerHeight - r.bottom, 60 * HG.speed) || mine !== run) return true;
     vanish(true); napping = true; set("sleep"); dispatchEvent(new CustomEvent("hg-sleep")); return true;
   }
-  // Out of bed: a yawn, a stretch, then a puff of sparkles and she's back in her overalls.
+  // Out of bed: a yawn and a stretch, still in her pajamas.
   function rise(line) {
     const r = $('[data-den="bed"]').getBoundingClientRect(); napping = false; vanish(true); mode = "wake"; clearTimeout(next); clearTimeout(riseEnd); rising = performance.now(); set("idle"); HG.audio.play("blip", false, .8);
     dispatchEvent(new CustomEvent("hg-sleep"));
-    riseEnd = setTimeout(() => { vanish(false); place(keep(r.x + r.width * .7), Math.max(floor(), innerHeight - r.bottom)); mode = "talk"; set("drowsy"); if (HG.moving()) HG.vfx.spark(x, innerHeight - y - tall() / 2, 26); HG.audio.play("chime"); say(line, [], 2400); }, HG.calm ? 200 : 2100);
+    riseEnd = setTimeout(() => { vanish(false); place(keep(r.x + r.width * .7), Math.max(floor(), innerHeight - r.bottom)); mode = "talk"; set("drowsy"); dispatchEvent(new CustomEvent("hg-sleep")); say(line, [], 2400); }, HG.calm ? 200 : 2100);
   }
   async function think() {
     if (mode !== "free" || root.hidden || HG.calm) return;
@@ -243,6 +248,7 @@
 
   /* ---- where and when she is around ---- */
   function sync(e) {
+    pack();
     const here = HG.settings.aurora && HG.nav.at !== "gate" && !HG.game?.active;
     if (e?.type === "hg-settings" && here === !root.hidden) return; // a slider moved, nothing about her changed
     const inBed = napping || rising > 0;
@@ -270,6 +276,6 @@
     say(text, snacks ? Object.keys(FOODS).map(id => [id[0].toUpperCase() + id.slice(1), () => feed(id)]) : [], snacks ? 0 : 3200); if (snacks) first();
   }
   const wakeUp = () => { if (napping) { run++; rise("oh... i wasn't sleeping. okay, maybe a little."); } };
-  HG.aurora = { tell, wake: wakeUp, food: foodArt, get napping() { return napping; }, get rising() { return rising ? (performance.now() - rising) / 1000 : 0; }, nap, get state() { return { mode, pose, gone: root.classList.contains("gone"), x, y, hidden: root.hidden, text: line.textContent, food: food.dataset.food }; }, menu, feed, tour };
+  HG.aurora = { pajamas, tell, wake: wakeUp, food: foodArt, get napping() { return napping; }, get rising() { return rising ? (performance.now() - rising) / 1000 : 0; }, nap, get state() { return { wearing: cosy() && !pajamas.failed ? "pajamas" : "overalls", mode, pose, gone: root.classList.contains("gone"), x, y, hidden: root.hidden, text: line.textContent, food: food.dataset.food }; }, menu, feed, tour };
   sync(); draw(); if (!HG.calm) requestAnimationFrame(frame);
 })();

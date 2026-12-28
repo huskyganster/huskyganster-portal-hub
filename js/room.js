@@ -1,4 +1,4 @@
-// v1.0.0  Aurora's room: the picture, the things you can tap, and Aurora asleep in her pajamas.
+// v1.1.0  Aurora's room: the picture, the things you can tap, and Aurora asleep in her pajamas.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s), { box: rect, pixel } = HG.anims;
   const den = $("#bedroom-den"), cv = den.querySelector("canvas"), c = cv.getContext("2d"), caption = $("#bedroom-caption"), mumble = $("#mumble");
@@ -11,7 +11,7 @@
 
   /* ---- the things in the room: place in percent, what she says, and a note for when she's asleep ---- */
   const THINGS = [
-    { id: "bed", name: "Her bed", at: [3, 52, 42, 34], say: "sometimes i dream i'm flying over a snowy city.", pose: "drowsy" },
+    { id: "bed", name: "Her bed", at: [3, 48, 42, 38], say: "sometimes i dream i'm flying over a snowy city.", pose: "drowsy" },
     { id: "window", name: "Window", at: [47, 8, 21, 34], say: "i like the snow. just... not thunder. thunder's too loud.", pose: "shy", note: "Snow, all night long." },
     { id: "snacks", name: "Snack shelf", at: [71, 12, 27, 24], say: "pizza's my favorite. the corner slice... if that's okay.", pose: "ask", note: "The snacks can wait until she's awake." },
     { id: "records", name: "Record player", at: [48, 55, 17, 25], say: "slowed and reverb, of course. everything sounds softer that way.", pose: "idle" },
@@ -24,6 +24,8 @@
   let page = Math.floor(Math.random() * DIARY.length), own = true; // own: her lullaby is on, not the site's music
   $("#bedroom-spots").innerHTML = THINGS.map(({ id, name, at: [x, y, w, h] }) => `<button type="button" data-den="${id}" aria-label="${name}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`).join("");
 
+  // The plush is in her arms while she sleeps, and sits on the bed when she's up.
+  function settle() { const [x, y, w, h] = asleep() ? [21, 50, 7, 11] : [35, 56, 7, 12], s = $('[data-den="plush"]').style; s.left = x + "%"; s.top = y + "%"; s.width = w + "%"; s.height = h + "%"; }
   function hushed() { mumble.hidden = true; }
   function tap(id) {
     const t = THINGS.find(t => t.id === id), sleeping = asleep(); hushed();
@@ -71,8 +73,60 @@
     r(C.wine, 50, 106, 18, 9); r(C.red, 50, 106, 18, 1); r(C.pale, 52, 114, 15, 1); pixel(b, HG.HEART, { X: C.rose }, 56, 107, 1);
   })();
   function gear(x, y, r, spin, col) { c.fillStyle = col; for (let i = 0; i < 6; i++) { const a = spin + i * 1.047; c.fillRect(Math.round(x + Math.cos(a) * r - 1), Math.round(y + Math.sin(a) * r - 1), 2, 2); } for (let j = -r + 1; j < r; j++) { const w = Math.floor(Math.sqrt((r - 1) ** 2 - j * j)); c.fillRect(x - w, y + j, w * 2 + 1, 1); } box(C.mid, x, y); }
-  function sprite(f, x, y, k, turn = 0) { // x, y: where her feet go; turn lays her down
-    if (!sheet.naturalWidth) return; c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.translate(x, y); c.rotate(turn); c.drawImage(sheet, f % 8 * 112, (f >> 3) * 122, 112, 122, -56 * k, -118 * k, 112 * k, 122 * k); c.restore();
+  function sprite(img, f, x, y, k) { // x, y: where her feet go
+    if (!img.naturalWidth) return; c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(img, f % 8 * 112, (f >> 3) * 122, 112, 122, x - 56 * k, y - 118 * k, 112 * k, 122 * k); c.restore();
+  }
+  // Just out of bed: the same size and place as the figure that takes over a moment later.
+  function standing(f) { const css = W / (den.clientWidth || W * S), k = css * ($("#aurora-body").offsetWidth / 84) * 1.2; sprite(HG.aurora.pajamas, f, 61, 103 - 3 * css, k); }
+
+  /* ---- Aurora asleep: on her back with her head on the pillow, hugging the plush ---- */
+  const PLUSH = ["k......k", "kk....kk", "kkkkkkkk", "kwEkkEwk", "kwwnnwwk", ".wwwwww.", ".kwwwwk.", "kkwwwwkk", "kkwwwwkk", ".pp..pp."], PLUSHINK = { k: "#5b3f96", w: C.pale, E: C.mid, n: C.mid, p: C.rose };
+  const HEAD = [
+    "......ddddddd...........",
+    "....ddhhHHHhhd..s.......",
+    "...dhhHHHhhhssssss......",
+    "..dhhHHhhhhssessssms....",
+    ".dhhHHhhhhhsssesssmss...",
+    ".dhHHhhhhhssssessssss...",
+    "dhhHhhhhhhsssessssssS...",
+    "dhhhhhhhhhhssssbbsssS...",
+    "dhhhhhHhhhhsssbbbssSS...",
+    "dhhhhhhHhhhhoSssssSSss..",
+    "dhhhhhhhHhhhhSSSSSsssss.",
+    ".dhhhhhhhhhhhhhhSSsssss.",
+    ".dhhhhhhhhHhhhhhhhSSSSS.",
+    "..dhhhhhhhhHHhhhhhhhhhd.",
+    "...ddhhhhhhhhHHHHhhhhhhd",
+    ".....dddhhhhhhhhhhhhhhd.",
+    "........ddddddddddddddd."
+  ];
+  const HEADINK = { d: "#1a0f3a", h: "#2e1b62", H: "#5535a0", s: "#dc9f7e", S: "#b9775f", n: "#dc9f7e", e: "#2a0f24", b: "#e07a86", m: "#8a1f3c", o: C.pale };
+  // How high the blanket sits above the mattress along the bed: chest, belly, knees, toes.
+  const HUMP = [9, 10, 11, 11, 12, 12, 12, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7];
+  function sleeper() {
+    const b = HG.calm ? 0 : Math.round((Math.sin(time * 1.6) + 1) / 2), X = 48, talking = time < talkUntil && Math.floor(time * 6) % 2; // b: breathing in lifts the blanket by one pixel
+    pixel(c, HEAD, HEADINK, 13, 62, 1.0001);
+    if (talking) box("#5a1020", 30, 65, 2, 2);
+    // the pillow gives way under her head, and one lock of hair slips over its edge
+    box("#f0dce6", 11, 75, 3, 6); box("#f0dce6", 12, 77, 25, 4); box("#fff0f5", 13, 77, 23, 1); box("#cdb2cf", 12, 81, 25, 1);
+    for (let j = 0; j < 12; j++) { const x = 21 + Math.round(j * .35), w = Math.max(2, 9 - Math.round(j * .65)); box(HEADINK.d, x, 76 + j, w, 1); if (w > 2) box(HEADINK.h, x + 1, 76 + j, w - 2, 1); if (w > 4) box(HEADINK.H, x + 2, 76 + j); }
+    // pajama top: collar, chest and the far shoulder
+    box("#180c38", 35, 70 - b, 14, 11 + b); box("#5d42a6", 36, 71 - b, 13, 9 + b); box("#7a5cc4", 37, 71 - b, 12, 1); box(C.red, 35, 71 - b, 2, 8 + b); box(C.rose, 41, 75 - b); box(C.rose, 43, 75 - b); box(C.rose, 41, 76 - b, 3, 1); box(C.rose, 42, 77 - b);
+    // pants cuffs and bare feet, toes up
+    box("#35236f", 74, 76, 4, 5); box(C.red, 77, 75, 2, 6); box("#b9775f", 79, 73, 3, 8); box("#dc9f7e", 79, 73, 2, 7); box("#dc9f7e", 79, 72, 2, 1); box("#f0c0a0", 79, 73, 1, 2);
+    // the blanket follows her shape and hangs over the side of the bed
+    HUMP.forEach((h, i) => {
+      const x = X + i, lift = i < 16 ? b : 0, top = 81 - h - lift, end = 94 + [0, 1, 1, 0, -1, -1][Math.floor(i / 2) % 6];
+      box("#7a1835", x, top, 1, 2); box(C.wine, x, top + 2, 1, end - top - 2); box(C.deep, x, end - 1); // light along the top, dark hem
+      if (i % 6 === 4) box("#4a0e20", x, 84, 1, end - 85); // folds where it hangs
+    });
+    box("#4a0e20", X + 8, 80, 18, 1); // the edge of the mattress shows through
+    for (let i = 0; i < 3; i++) heart(C.red, X + 5 + i * 8, 73 + [0, 1, 2][i] - (i < 1 ? b : 0));
+    for (let i = 0; i < 2; i++) heart("#8a1d3f", X + 8 + i * 11, 86);
+    box(C.pale, X - 1, 71 - b, 3, 22 + b); box("#d8b0b4", X + 1, 72 - b, 1, 20 + b); // the sheet, folded back
+    // Adrian, tucked under her arm
+    pixel(c, PLUSH.slice(0, 7), PLUSHINK, 42, 61 - b, 1.0001);
+    box("#180c38", 38, 68 - b, 14, 5); box("#5d42a6", 38, 69 - b, 12, 3); box("#7a5cc4", 39, 69 - b, 10, 1); box(C.red, 49, 68 - b, 1, 5); box("#dc9f7e", 50, 69 - b, 3, 3); box("#b9775f", 50, 71 - b, 3, 1);
   }
   function snow(x, y, w, h, n, seed) { for (let i = 0; i < n; i++) { const fall = (i * 37 % 100 / 100 * h + (HG.calm ? 0 : time * (5 + i % 4 * 2))) % h, side = (i * 53 % w + (HG.calm ? 0 : Math.sin(time * .8 + i) * 2) + w + seed) % w; box(i % 3 ? "#cdb8ee" : C.pale, x + side, y + fall); } }
   function city(x, y, w, h, slide) { for (let i = 0; i < w; i += 6) { const n = Math.floor((i + slide) / 6), t = 6 + (n * 29 % 13 + 13) % 13 * h / 40; box(C.dark, x + i, y + h - t, 6, t); box("#e6d8f5", x + i, y + h - t, 6, 1); if (n % 2) box(C.rose, x + i + 2, y + h - t + 3, 1, 2); } }
@@ -89,28 +143,27 @@
     // music box and gears on the bench, the lock beside it
     box(C.wine, 135, 62, 13, 8); box(C.rose, 135, 62, 13, 1); box(C.wine, 134, 56, 2, 6); box(C.pale, 140, 58 + Math.round(wave(3)), 2, 4); gear(154, 65, 4, HG.calm ? 0 : time, C.rose); gear(162, 66, 3, HG.calm ? 0 : -time * 1.3, "#b0736d");
     box(C.rose, 176, 62, 10, 12); box("#b0736d", 176, 72, 10, 2); box(C.rose, 178, 57, 1, 5); box(C.rose, 183, 57, 1, 5); box(C.rose, 178, 56, 6, 1); box(C.mid, 180, 65, 2, 2); box(C.mid, 180, 67, 1, 3);
-    // Aurora
-    const zz = asleep(), up = rising(), breath = HG.calm ? 0 : Math.sin(time * 1.6) * .5;
-    if (zz && !up) sprite(time < talkUntil && Math.floor(time * 6) % 2 ? 100 : 99, 80, 77, .55, -Math.PI / 2);
-    const lump = zz && !up ? 1 : 0; // the blanket, over her when she's in bed, folded down when she isn't
-    if (lump) { const t = 66 - breath; box(C.wine, 54, t, 17, 91 - t); box(C.red, 54, t, 3, 91 - t); box(C.pale, 54, t, 1, 91 - t); for (let i = 0; i < 2; i++) heart(C.red, 60, t + 5 + i * 9); }
-    else { box(C.wine, 48, 79, 34, 12); box(C.red, 48, 79, 34, 2); box(C.pale, 48, 79, 2, 12); for (let i = 0; i < 3; i++) heart(C.red, 54 + i * 9, 83); }
-    if (up) sprite(up < .3 ? 99 : up < 1.5 ? 101 : 102, 58, 106, .5);
-    // the plush: a small husky by her feet
-    pixel(c, ["k......k", "kk....kk", "kkkkkkkk", "kwEkkEwk", "kwwnnwwk", ".wwwwww.", ".kwwwwk.", "kkwwwwkk", "kkwwwwkk", ".pp..pp."], { k: "#5b3f96", w: C.pale, E: C.mid, n: C.mid, p: C.rose }, 74, lump ? 62 : 70, 1.0001);
+    // Aurora: drawn in the room's own pixels when she's in bed
+    const lump = asleep() && !rising(), up = rising();
+    if (lump) sleeper(); else {
+      box(C.wine, 48, 79, 34, 12); box(C.red, 48, 79, 34, 2); box(C.pale, 48, 79, 2, 12); for (let i = 0; i < 3; i++) heart(C.red, 54 + i * 9, 83); // blanket folded down
+      pixel(c, PLUSH, PLUSHINK, 70, 70, 1.0001);
+      if (up) standing(up < .4 ? 89 : up < 1.6 ? 92 : 88);
+    }
     if (!lump) return;
-    for (let i = 0; i < 3; i++) { const p = HG.calm ? .3 + i * .2 : (time * .3 + i / 3) % 1; c.globalAlpha = 1 - p; const x = 20 + i * 3 + p * 8, y = 58 - p * 18, s = 1; box(C.pale, x, y, 4 * s, 1); box(C.pale, x + 2, y + 1); box(C.pale, x + 1, y + 2); box(C.pale, x, y + 3, 4, 1); } c.globalAlpha = 1;
+    for (let i = 0; i < 3; i++) { const p = HG.calm ? .3 + i * .2 : (time * .3 + i / 3) % 1; c.globalAlpha = 1 - p; const x = 15 + i * 3 - p * 5, y = 57 - p * 18, s = 1; box(C.pale, x, y, 4 * s, 1); box(C.pale, x + 2, y + 1); box(C.pale, x + 1, y + 2); box(C.pale, x, y + 3, 4, 1); } c.globalAlpha = 1;
     if (!mumble.hidden) return; // her words take the dream's place
     // what she dreams about
-    const y0 = 22 + Math.round(wave(.9)); c.fillStyle = C.pale; for (const [x, y, r] of [[38, 12, 12], [52, 9, 13], [68, 11, 12], [76, 18, 9], [32, 19, 9], [46, 24, 9], [62, 24, 9]]) for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j)); c.fillRect(x - w, y0 + y - 12 + j, w * 2, 1); } for (const [x, y, s] of [[36, 50, 4], [31, 57, 2]]) box(C.pale, x, y, s, s);
-    c.save(); c.beginPath(); c.rect(33, y0 - 8, 44, 24); c.clip(); box("#1a0f38", 33, y0 - 8, 44, 24); city(33, y0 + 2, 44, 14, HG.calm ? 0 : Math.floor(time * 7)); snow(33, y0 - 8, 44, 24, 12, 3); sprite(96 + [0, 1, 2, 1][Math.floor(time * 6) % 4], 55, y0 + 10 + wave(2, 1.2), .15); c.restore();
+    const y0 = 22 + Math.round(wave(.9)); c.fillStyle = C.pale; for (const [x, y, r] of [[38, 12, 12], [52, 9, 13], [68, 11, 12], [76, 18, 9], [32, 19, 9], [46, 24, 9], [62, 24, 9]]) for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j)); c.fillRect(x - w, y0 + y - 12 + j, w * 2, 1); } for (const [x, y, s] of [[33, 50, 4], [29, 57, 2]]) box(C.pale, x, y, s, s);
+    c.save(); c.beginPath(); c.rect(33, y0 - 8, 44, 24); c.clip(); box("#1a0f38", 33, y0 - 8, 44, 24); city(33, y0 + 2, 44, 14, HG.calm ? 0 : Math.floor(time * 7)); snow(33, y0 - 8, 44, 24, 12, 3); sprite(sheet, 96 + [0, 1, 2, 1][Math.floor(time * 6) % 4], 55, y0 + 10 + wave(2, 1.2), .15); c.restore();
   }
   function frame(now) { requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .1); last = now; if (!here() || document.hidden) return; time += dt; if (now - seen > 40) { seen = now; paint(); } }
 
   mumble.querySelector("button").addEventListener("click", e => { e.stopPropagation(); hushed(); HG.audio.play("block"); HG.settingsUi.toggle(true); const b = $("[data-helper=on]"); b.classList.add("glow"); setTimeout(() => b.classList.remove("glow"), 4200); b.focus({ preventScroll: true }); });
-  addEventListener("hg-view", () => { hushed(); caption.textContent = "Tap something in the room."; if (HG.nav.at !== "bedroom") own = true; tune(); paint(); });
-  for (const e of ["hg-settings", "hg-game", "hg-sleep"]) addEventListener(e, () => { if (e !== "hg-game" && !off()) hushed(); if (rising()) caption.textContent = "She's waking up."; tune(); if (here()) paint(); });
+  addEventListener("hg-view", () => { hushed(); caption.textContent = "Tap something in the room."; if (HG.nav.at !== "bedroom") own = true; settle(); tune(); paint(); });
+  for (const e of ["hg-settings", "hg-game", "hg-sleep"]) addEventListener(e, () => { if (e !== "hg-game" && !off()) hushed(); if (rising()) caption.textContent = "She's waking up."; else if (caption.textContent === "She's waking up.") caption.textContent = "Tap something in the room."; settle(); tune(); if (here()) paint(); });
   $('[data-door="bedroom"]').addEventListener("pointerenter", () => HG.audio.prepare("lullaby")); // ready by the time the door opens
   HG.room = { tap, get state() { return { asleep: asleep(), rising: rising(), own, mumbling: !mumble.hidden, caption: caption.textContent }; } };
-  tune(); paint(); if (!HG.calm) requestAnimationFrame(frame);
+  HG.aurora.pajamas.addEventListener("load", () => paint());
+  settle(); tune(); paint(); if (!HG.calm) requestAnimationFrame(frame);
 })();

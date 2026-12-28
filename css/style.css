@@ -125,8 +125,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:32px;m
 @keyframes glow{50%{outline:6px solid var(--rose);outline-offset:4px}}
 
 #aurora,#food{position:fixed;left:0;bottom:0;z-index:40;width:0;height:0}
-#aurora-body{position:absolute;bottom:0;left:-42px;width:84px;height:144px;transition:opacity .2s}#aurora-body canvas{position:absolute;left:50%;bottom:-3px;width:192px;height:180px;max-width:none;transform:translateX(-50%);pointer-events:none}
-#bubble.gone{visibility:hidden}#aurora.gone #aurora-body{opacity:0;pointer-events:none}.watching #aurora,.watching #bubble,.watching #food{display:none}
+#aurora-body{position:absolute;bottom:0;left:-42px;width:84px;height:144px}#aurora-body canvas{position:absolute;left:50%;bottom:-3px;width:192px;height:180px;max-width:none;transform:translateX(-50%);pointer-events:none}
+#bubble.gone{visibility:hidden}#aurora.gone #aurora-body{transition:opacity .2s;opacity:0;pointer-events:none}.watching #aurora,.watching #bubble,.watching #food{display:none}
 #food{display:none;z-index:41}#food.on{display:block}#food canvas{position:absolute;left:-18px;bottom:0;width:36px;height:36px;image-rendering:pixelated}
 #bubble{position:fixed;left:0;top:0;z-index:42;width:min(320px,calc(100vw - 24px));padding:16px 18px;background:var(--pale);color:var(--mid);clip-path:var(--cut)}
 #bubble p{font:500 19px/1.3 var(--px);min-height:1.3em}#bubble .choices{display:grid;gap:8px}#bubble .choices:not(:empty){margin-top:14px}
