@@ -86,39 +86,56 @@
     s.buffer = buf; s.playbackRate.value = rate(); s.connect(dry); s.connect(wet); s.start();
   }
 
-  /* ---- background music: a 40-second ambient loop in two layers. The I switch drops the melody. ---- */
-  const LEN = 40, TAIL = 6, MRATE = 24000;
-  const CHORDS = [[45, 57, 60, 64, 71], [41, 57, 60, 64, 67], [48, 55, 59, 64, 67], [40, 55, 59, 62, 67], [38, 57, 60, 65, 69], [45, 57, 60, 64, 67], [41, 55, 60, 64, 69], [40, 56, 59, 62, 64]];
-  const TUNE = [[76, 1.2], [71, 3.1], [72, 6.2], [67, 8.1], [74, 11.2], [79, 12.5], [71, 15], [69, 20.6], [72, 21.9], [77, 23.1], [76, 26.2], [72, 28.1], [69, 31.2], [67, 32.5], [68, 36.2], [71, 38.1]];
+  /* ---- background music: a cold, dreamy 56-second loop in two layers, written for this site.
+     Airy pads, sub, wind and vinyl dust below; icy bells above. The I switch drops the bells. ---- */
+  const BAR = 7, LEN = BAR * 8, TAIL = 9, MRATE = 24000;
+  const CHORDS = [[44, 60, 63, 67, 70], [43, 58, 62, 65, 69], [41, 60, 63, 67, 68], [46, 58, 63, 65, 72], [44, 60, 63, 67, 74], [48, 58, 63, 67, 70], [41, 56, 63, 67, 72], [39, 58, 62, 65, 67]];
+  const BELLS = [[79, .9], [82, 2.6], [87, 4.4], [77, 8.3], [81, 10.9], [75, 15.2], [84, 16.9], [79, 19.4], [77, 23.6], [70, 25.7], [86, 29.1], [82, 30.8], [79, 33.3], [87, 37.4], [75, 39.9], [84, 43.7], [80, 45.4], [72, 47.8], [74, 50.6], [77, 52.3]];
   const LAYERS = {
-    base(c, o, t) {
-      const soft = [520, 650, 780, 910].map(f => { const q = c.createBiquadFilter(); q.type = "lowpass"; q.frequency.value = f; q.connect(o); return q; });
+    base(c, o) {
+      const pan = [-.7, .7].map(p => { const n = c.createStereoPanner(); n.pan.value = p; n.connect(o); return n; });
+      const air = pan.map((p, side) => { const q = c.createBiquadFilter(); q.type = "lowpass"; q.Q.value = .4; q.frequency.value = side ? 950 : 1100; q.connect(p); return q; });
       CHORDS.forEach((ch, i) => {
-        const at = t + i * 5;
-        ch.slice(1).forEach((n, j) => [-5, 6].forEach(cents => { tone(c, soft[j], { type: "sawtooth", f: hz(n), t: at, d: 7.5, a: 2.2, g: .03 }).detune.value = cents; }));
-        tone(c, o, { f: hz(ch[0] - 12), t: at, d: 5.4, a: .5, g: .2 }); tone(c, o, { type: "triangle", f: hz(ch[0]), t: at, d: 5, a: .6, g: .06 });
-        for (const b of [0, .32, 2.5, 2.82]) tone(c, o, { f: 74, to: 40, t: at + b, d: .4, a: .02, g: b % 2.5 ? .13 : .2 }); // slow heartbeat
+        const at = i * BAR;
+        ch.slice(1).forEach((n, j) => [-7, 7].forEach((cents, side) => {
+          tone(c, air[side], { type: "sawtooth", f: hz(n), t: at, d: BAR * 1.75, a: 3, g: .022 }).detune.value = cents + j;
+          if (j > 1) tone(c, pan[1 - side], { f: hz(n + 12), t: at + .8, d: BAR * 1.5, a: 3.4, g: .012 }).detune.value = -cents; // frost on top
+        }));
+        tone(c, o, { f: hz(ch[0] - 12), t: at, d: BAR * 1.3, a: 1.4, g: .15 });
+        tone(c, o, { type: "triangle", f: hz(ch[0]), t: at, d: BAR * 1.2, a: 1.8, g: .04 });
       });
-      const dust = c.createBuffer(1, LEN * c.sampleRate, c.sampleRate), x = dust.getChannelData(0), d = c.createBufferSource();
-      for (let i = 0; i < 110; i++) { const p = Math.random() * (x.length - 60) | 0, g = .01 + Math.random() * .035; for (let k = 0; k < 50; k++) x[p + k] = (Math.random() * 2 - 1) * g * (1 - k / 50); }
-      d.buffer = dust; d.connect(o); d.start(t); // vinyl dust
+      // Wind swells that fall silent where the loop joins, then vinyl dust.
+      const hiss = c.createBuffer(1, LEN * MRATE, MRATE), x = hiss.getChannelData(0), dust = c.createBuffer(1, LEN * MRATE, MRATE), y = dust.getChannelData(0);
+      for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.sin(i / x.length * Math.PI * 4) ** 2;
+      for (let i = 0; i < 90; i++) { const p = Math.random() * (y.length - 60) | 0, g = .006 + Math.random() * .02; for (let k = 0; k < 50; k++) y[p + k] = (Math.random() * 2 - 1) * g * (1 - k / 50); }
+      const wind = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), d = c.createBufferSource();
+      wind.buffer = hiss; f.type = "bandpass"; f.frequency.value = 620; f.Q.value = .8; g.gain.value = .035; wind.connect(f).connect(g).connect(pan[0]); wind.start();
+      d.buffer = dust; d.connect(o); d.start();
     },
-    lead(c, o, t) {
-      TUNE.forEach(([n, at]) => [0, .625, 1.25, 1.875].forEach((echo, k) => {
-        const g = .13 * .5 ** k; tone(c, o, { type: "triangle", f: hz(n), t: t + at + echo, d: 1.8, a: .02, g }); tone(c, o, { f: hz(n + 12), t: t + at + echo, d: .8, a: .01, g: g * .35 });
+    lead(c, o) {
+      BELLS.forEach(([n, at], i) => [0, .9, 1.8].forEach((echo, k) => {
+        const p = c.createStereoPanner(), g = .06 * .45 ** k, t = at + echo; p.pan.value = ((i + k) % 2 ? .55 : -.55); p.connect(o);
+        tone(c, p, { f: hz(n), t, d: 3.4, a: .03, g }); tone(c, p, { f: hz(n) * 2.004, t, d: 1.6, a: .02, g: g * .3 }); tone(c, p, { f: hz(n - 12), t, d: 2.6, a: .08, g: g * .5 });
       }));
     }
   };
+  // A long, dark hall, baked into the music so it stays washed out even with the R switch off.
+  function hall(c) {
+    const n = 4 * MRATE, b = c.createBuffer(2, n, MRATE), v = c.createConvolver();
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let s = 0; for (let i = 0; i < n; i++) { s += ((Math.random() * 2 - 1) - s) * .35; d[i] = s * Math.min(1, i / 900) * (1 - i / n) ** 2.6; } }
+    v.buffer = b; return v;
+  }
   // Renders one pass plus its tail, then folds the tail onto the start so the loop has no gap.
   async function layer(name) {
-    const n = LEN * MRATE, c = new OfflineAudioContext(1, n + TAIL * MRATE, MRATE);
-    LAYERS[name](c, c.destination, 0);
-    const x = (await c.startRendering()).getChannelData(0), out = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: MRATE }), y = out.getChannelData(0);
-    y.set(x.subarray(0, n)); for (let i = n; i < x.length; i++) y[i - n] += x[i];
+    const n = LEN * MRATE, c = new OfflineAudioContext(2, n + TAIL * MRATE, MRATE), mix = c.createGain(), clear = c.createGain(), wash = c.createGain();
+    clear.gain.value = .55; wash.gain.value = .75; mix.connect(clear).connect(c.destination); mix.connect(hall(c)).connect(wash).connect(c.destination);
+    LAYERS[name](c, mix);
+    const full = await c.startRendering(), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: MRATE });
+    for (let ch = 0; ch < 2; ch++) { const x = full.getChannelData(ch), y = out.getChannelData(ch); y.set(x.subarray(0, n)); for (let i = n; i < x.length; i++) y[i - n] += x[i]; }
     return out;
   }
   let src = [], tune, ducked = false;
-  const volume = (t = .6) => band.gain.setTargetAtTime(ducked ? 0 : .7, ctx.currentTime, t);
+  const volume = (t = .6) => band.gain.setTargetAtTime(ducked ? 0 : 1.25, ctx.currentTime, t);
   async function music() {
     boot();
     tune = ctx.createGain(); tune.connect(band); applyMode(); follow();
@@ -128,7 +145,7 @@
       const buffer = await layer(name); began ??= ctx.currentTime + .05;
       const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.playbackRate.value = rate(); s.connect(to);
       const at = Math.max(began, ctx.currentTime + .05); s.start(at, (at - began) % LEN);
-      if (!src.length) { volume(.8); wake(); } src.push(s);
+      if (!src.length) { volume(1.6); wake(); } src.push(s);
     }));
   }
   // Browsers hold audio until the visitor's first click, tap or key press. Where autoplay is
@@ -157,6 +174,7 @@
   HG.audio = {
     play, applyMode, setMuted, get muted() { return muted; },
     get state() { return { ctx: ctx?.state, layers: src.length, volume: band?.gain.value }; },
+    layer, // lets tests inspect the music
     duck(on) { ducked = on; if (ctx) volume(on ? .15 : .8); }
   };
   if (globalThis.AudioContext) music().catch(err => console.warn("Music unavailable:", err));
