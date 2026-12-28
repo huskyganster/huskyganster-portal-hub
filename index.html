@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huskyganster portal hub</title>
+<meta name="description" content="Slowed, reverb and instrumental remixes by Huskyganster, plus links, original sounds, SFX, VFX and pixel animations.">
+<meta name="theme-color" content="#120a24">
+<meta property="og:title" content="Huskyganster portal hub">
+<meta property="og:description" content="Every song in every version. Pick your vibe.">
+<link rel="icon" href="assets/heart.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#versions">Skip to the remixes</a>
+<header class="top">
+  <a class="brand" href="#home"><img src="assets/heart.svg" alt="" width="28" height="28">Huskyganster</a>
+  <nav aria-label="Sections">
+    <a href="#versions">Versions</a><a href="#videos">Videos</a><a href="#links">Links</a><a href="#sounds">Sounds</a><a href="#sfx">SFX</a><a href="#vfx-lab">VFX</a><a href="#animations">Animations</a>
+  </nav>
+  <button id="mute" class="mute" type="button" aria-pressed="false">Sound on</button>
+</header>
+
+<div id="page">
+<main>
+  <section class="hero" id="home">
+    <div class="hero-text">
+      <h1>Huskyganster portal hub</h1>
+      <p>Slowed, reverb and instrumental remixes. Every song in every version, so you can pick your vibe.</p>
+      <div class="row">
+        <button id="enter" class="btn" type="button">Enter the portal</button>
+        <a class="btn ghost" href="https://www.youtube.com/@huskyganster?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
+      </div>
+      <dl id="stats"></dl>
+    </div>
+    <button id="gate" type="button" aria-label="Tap the heart portal"><canvas id="portal"></canvas></button>
+  </section>
+
+  <section class="versions" id="versions">
+    <div class="wrap">
+      <h2>Flip the switches, get that version</h2>
+      <p class="lead">Pick a song, then choose how you want it. The switches change this whole site too: slowed drags the motion and sound, reverb adds echo and trails, instrumental drops the melody from the loops.</p>
+      <div class="mixer">
+        <div id="songs" role="group" aria-label="Song"></div>
+        <div class="deck">
+          <div class="switches" role="group" aria-label="Version">
+            <button type="button" data-k="S" aria-pressed="false"><b>S</b><span>Slowed</span></button>
+            <button type="button" data-k="R" aria-pressed="true"><b>R</b><span>Reverb</span></button>
+            <button type="button" data-k="I" aria-pressed="false"><b>I</b><span>Instrumental</span></button>
+          </div>
+          <div id="result" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="videos" id="videos">
+    <div class="wrap">
+      <div class="head"><h2>From the channel</h2>
+        <div class="tabs" role="group" aria-label="Sort videos">
+          <button type="button" data-tab="hot" aria-pressed="true">Popular recent</button><button type="button" data-tab="new" aria-pressed="false">Newest</button><button type="button" data-tab="top" aria-pressed="false">All-time</button>
+        </div></div>
+      <div id="grid"></div>
+      <p class="fine" id="grid-note"></p>
+    </div>
+  </section>
+
+  <section class="links" id="links">
+    <div class="wrap">
+      <h2>All my links</h2>
+      <div class="linkcols"><ul id="linklist"></ul>
+        <div><h3>Every version, by song</h3><ul id="playlists"></ul></div></div>
+    </div>
+  </section>
+
+  <section class="sounds" id="sounds">
+    <div class="wrap">
+      <h2>Sounds</h2>
+      <p class="lead">Original loops made in code for this site. They react to the S, R and I switches while they play.</p>
+      <div id="loops"></div>
+      <div class="head" id="sfx"><h2>SFX board</h2><p class="fine">Tap a pad, or use the keys while the board is on screen.</p></div>
+      <div id="pads"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="vfx-lab">
+    <div class="wrap">
+      <h2>VFX lab</h2>
+      <p class="lead">Each one plays across the whole screen. Turn on reverb for trails, or slowed for slow motion.</p>
+      <div id="fx"></div>
+      <h2 id="animations">Pixel animations</h2>
+      <p class="lead" id="anim-lead">Original loops, drawn pixel by pixel. Save any of them as a five-second clip.</p>
+      <div id="anims"></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Huskyganster</b> Songs belong to their original artists. The remixes are fan edits for listening only.</p>
+  <a href="#home">Back to the portal</a>
+</div></footer>
+</div>
+
+<aside class="modes" aria-label="Site switches"><span>Site mode</span>
+  <button type="button" data-k="S" aria-pressed="false" aria-label="Slowed">S</button><button type="button" data-k="R" aria-pressed="true" aria-label="Reverb">R</button><button type="button" data-k="I" aria-pressed="false" aria-label="Instrumental">I</button>
+</aside>
+<canvas id="vfx" aria-hidden="true"></canvas>
+<dialog id="player" aria-labelledby="player-title">
+  <div class="screen"></div>
+  <div class="bar"><h2 id="player-title"></h2><a class="btn" target="_blank" rel="noopener">Open on YouTube</a><button class="btn ghost" type="button">Close</button></div>
+</dialog>
+<p id="say" class="sr" role="status"></p>
+<noscript><p class="nojs">This page needs JavaScript. My links are at <a href="https://linktr.ee/huskyganster">linktr.ee/huskyganster</a>.</p></noscript>
+<script src="data/site.js"></script>
+<script src="data/videos.js"></script>
+<script src="js/portal.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/anims.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

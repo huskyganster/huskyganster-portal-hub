@@ -1,0 +1,44 @@
+name: Update videos and publish site
+
+# Does nothing until the repository variable PAGES_ENABLED is set to "true".
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    if: vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh videos from YouTube
+        continue-on-error: true
+        run: node scripts/update.mjs
+      - name: Save new video data
+        run: |
+          git diff --quiet data/videos.js && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update video data" data/videos.js
+          git push
+      - name: Collect site files
+        run: mkdir _site && cp -r index.html assets css data js _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deploy
+        uses: actions/deploy-pages@v4

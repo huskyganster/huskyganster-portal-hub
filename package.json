@@ -1,0 +1,10 @@
+{
+  "name": "huskyganster-portal-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animated portal hub for Huskyganster: remixes, links, sounds, SFX, VFX and pixel animations",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "update": "node scripts/update.mjs"
+  }
+}
