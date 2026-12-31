@@ -36,5 +36,7 @@ globalThis.HG_SITE = {
     { song: "Flower In A Hurricane",    artist: "Justice",      id: "PLBj2UHohbel0" },
     { song: "I'll Do It",               artist: "Heidi Montag", id: "PLOyiuFi4H90I" },
     { song: "Burn This Shit Down",      artist: "Travis Scott", id: "PLYKXv4HddVGg" }
-  ]
+  ],
+  // The Code room's two boards. Add { title: "Name", note: "one line about it" } and it shows up there.
+  code: { made: [], next: [] }
 };

@@ -1,4 +1,4 @@
-// v3.2.0  Every sound here is synthesised in the browser. No samples, no copyrighted audio.
+// v3.3.0  Every sound here is synthesised in the browser. No samples, no copyrighted audio.
 (() => {
   const HG = globalThis.HG;
   const RATE = 44100;
@@ -80,6 +80,30 @@
     hurt: [.7, (c, o) => { tone(c, o, { type: "triangle", f: 440, to: 110, d: .5, g: .35 }); tone(c, o, { type: "square", f: 330, to: 82, t: .05, d: .45, g: .1, lp: 1200 }); }],
     win: [2.2, (c, o) => [60, 63, 67, 70, 75, 79].forEach((n, i) => { tone(c, o, { type: "triangle", f: hz(n + 12), t: i * .11, d: 1.4, g: .16 }); tone(c, o, { f: hz(n + 24), t: i * .11, d: .8, g: .06 }); })],
     pop: [.2, (c, o) => { tone(c, o, { f: 380, to: 1250, d: .09, g: .3 }); noise(c, o, { d: .04, f: 2600, g: .25 }); }],
+    // garage, stairs and building site
+    shutter: [1.4, (c, o) => { for (let i = 0; i < 13; i++) { noise(c, o, { t: i * .075, d: .06, f: 900 + i * 60, q: 1.4, g: .45 }); tone(c, o, { type: "square", f: 90 + i * 5, t: i * .075, d: .05, g: .07, lp: 700 }); } tone(c, o, { f: 80, to: 40, t: 1, d: .3, g: .8 }); noise(c, o, { t: 1, d: .12, f: 600, g: .6 }); }],
+    steps: [1.1, (c, o) => { for (let i = 0; i < 5; i++) { noise(c, o, { type: "lowpass", t: i * .19, d: .1, f: 420 + i * 60, g: .7 }); tone(c, o, { f: 92 + i * 9, to: 60, t: i * .19, d: .1, g: .4 }); } }],
+    clank: [.5, (c, o) => { [1, 2.76, 5.4].forEach((m, i) => tone(c, o, { type: "triangle", f: 620 * m, d: .32 / (i + 1), a: .001, g: .11 / (i + 1) })); noise(c, o, { type: "highpass", d: .03, f: 4000, g: .15 }); }],
+    drawer: [.8, (c, o) => { noise(c, o, { d: .35, a: .1, f: 1500, to: 2600, q: 1.2, g: .3 }); for (let i = 0; i < 6; i++) tone(c, o, { type: "triangle", f: 1400 + i * 377 % 1500, t: .22 + i * .055, d: .12, a: .001, g: .09 }); noise(c, o, { t: .6, d: .08, f: 420, g: .7 }); }],
+    turbo: [1.9, (c, o) => { tone(c, o, { f: 700, to: 3400, d: 1.2, a: .3, g: .09 }); noise(c, o, { d: 1.2, a: .4, f: 1200, to: 5200, q: 4, g: .3 }); noise(c, o, { t: 1.2, d: .5, a: .01, f: 3800, to: 700, q: 1.5, g: .5 }); }],
+    wobble: [1, (c, o) => { for (let i = 0; i < 6; i++) tone(c, o, { f: 150 - i * 9, to: 82, t: i * .13, d: .12, g: .5 - i * .07 }); noise(c, o, { type: "lowpass", d: .8, f: 300, g: .3 }); }],
+    cough: [1.9, (c, o) => [0, .3, .52, 1].forEach((t, i) => { tone(c, o, { type: "sawtooth", f: 62 + i * 6, to: 40, t, d: i === 3 ? .8 : .18, g: .4, lp: 420 }); noise(c, o, { type: "lowpass", t, d: i === 3 ? .7 : .15, f: 700, to: 160, g: .7 }); })],
+    hiss: [1.6, (c, o) => { noise(c, o, { type: "highpass", d: 1.1, a: .03, f: 3600, g: .3 }); tone(c, o, { f: 70, to: 110, d: 1, a: .2, g: .3 }); [1.15, 1.3, 1.4].forEach((t, i) => tone(c, o, { type: "triangle", f: 900 - i * 140, t, d: .13, a: .001, g: .14 })); }],
+    rattle: [.7, (c, o) => { for (let i = 0; i < 7; i++) { noise(c, o, { t: i * .075, d: .05, f: 380 + (i % 2) * 260, q: 1.5, g: .8 }); tone(c, o, { type: "triangle", f: 130 + (i % 2) * 40, t: i * .075, d: .06, g: .3 }); } }],
+    engine: [1.9, (c, o) => { for (let i = 0; i < 4; i++) noise(c, o, { t: i * .1, d: .06, f: 300, g: .5 }); [1, 2, 3.02].forEach((m, i) => { tone(c, o, { type: "sawtooth", f: 46 * m, to: 104 * m, t: .42, d: .5, a: .05, g: .2 / (i + 1), lp: 700 }); tone(c, o, { type: "sawtooth", f: 104 * m, to: 50 * m, t: .85, d: 1, a: .02, g: .2 / (i + 1), lp: 560 }); }); }],
+    // racer
+    nitro: [1.4, (c, o) => { noise(c, o, { d: 1.3, a: .06, f: 500, to: 3600, q: .8, g: .75 }); tone(c, o, { type: "sawtooth", f: 90, to: 420, d: 1, a: .05, g: .14, lp: 1500 }); }],
+    shift: [.24, (c, o) => { noise(c, o, { type: "lowpass", d: .09, f: 700, g: .5 }); noise(c, o, { t: .07, d: .15, f: 2800, to: 1200, q: 2, g: .22 }); }],
+    skid: [.6, (c, o) => { tone(c, o, { type: "sawtooth", f: 860, to: 700, d: .5, a: .04, g: .05, lp: 2400 }); noise(c, o, { d: .5, a: .04, f: 1500, q: 5, g: .4 }); }],
+    crash: [1.3, (c, o) => { noise(c, o, { type: "lowpass", d: .6, f: 3400, to: 200, g: 1 }); tone(c, o, { f: 130, to: 36, d: .7, g: .8 }); for (let i = 0; i < 7; i++) tone(c, o, { type: "triangle", f: 1500 + i * 631 % 2300, t: .08 + i * .07, d: .14, a: .001, g: .07 }); }],
+    pass: [.5, (c, o) => { noise(c, o, { d: .45, a: .14, f: 1500, to: 480, q: 1.4, g: .5 }); tone(c, o, { type: "sawtooth", f: 210, to: 128, d: .4, a: .1, g: .07, lp: 700 }); }],
+    horn: [.6, (c, o) => { [392, 494].forEach(f => tone(c, o, { type: "square", f, to: f * .93, d: .5, a: .02, g: .06, lp: 1500 })); }],
+    // room games
+    box: [1.9, (c, o) => { tone(c, o, { f: 523, d: 1.7, a: .003, g: .3 }); tone(c, o, { f: 1569, d: .5, a: .002, g: .07 }); tone(c, o, { f: 2824, d: .14, a: .002, g: .03 }); }],
+    laser: [.16, (c, o) => tone(c, o, { type: "square", f: 1150, to: 260, d: .13, g: .06, lp: 3200 })],
+    boom: [.6, (c, o) => { noise(c, o, { type: "lowpass", d: .45, f: 1800, to: 120, g: .7 }); tone(c, o, { type: "square", f: 160, to: 40, d: .3, g: .16, lp: 900 }); }],
+    bark: [.3, (c, o) => { tone(c, o, { type: "sawtooth", f: 330, to: 190, d: .13, a: .01, g: .26, lp: 1500 }); noise(c, o, { d: .1, f: 900, q: 1, g: .3 }); }],
+    link: [.35, (c, o) => { tone(c, o, { type: "triangle", f: 494, d: .09, a: .001, g: .18 }); tone(c, o, { type: "triangle", f: 740, t: .05, d: .2, a: .001, g: .14 }); noise(c, o, { type: "highpass", d: .03, f: 3500, g: .12 }); }],
     tick: [.06, (c, o) => tone(c, o, { type: "square", f: 660, to: 440, d: .05, g: .12 })],
     on: [.16, (c, o) => { tone(c, o, { type: "square", f: 330, d: .06, g: .12 }); tone(c, o, { type: "square", f: 495, t: .06, d: .09, g: .12 }); }],
     off: [.16, (c, o) => { tone(c, o, { type: "square", f: 495, d: .06, g: .12 }); tone(c, o, { type: "square", f: 330, t: .06, d: .09, g: .12 }); }]
@@ -176,6 +200,21 @@
       return { base, lead, sec, tuneUp, gain: Math.min(LOUD / Math.sqrt(sum / x.length), .6 / peak) };
     })().catch(err => { delete made[id]; throw err; });
   }
+  /* ---- the racer's engine: one long sound that is bent every frame ---- */
+  function motor() {
+    if (!ctx) return null;
+    const out = ctx.createGain(), lp = ctx.createBiquadFilter(), osc = [1, 2.01, .5].map((m, i) => { const s = ctx.createOscillator(), g = ctx.createGain(); s.type = i === 2 ? "triangle" : "sawtooth"; g.gain.value = [.5, .22, .6][i]; s.connect(g).connect(lp); s.start(); return [s, m]; });
+    lp.type = "lowpass"; lp.Q.value = 2; out.gain.value = 0; lp.connect(out).connect(fxBus);
+    const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+    const air = ctx.createBufferSource(), f = ctx.createBiquadFilter(), wind = ctx.createGain(); air.buffer = b; air.loop = true; f.type = "bandpass"; f.Q.value = .7; wind.gain.value = 0; air.connect(f).connect(wind).connect(fxBus); air.start();
+    const to = (p, v, t = .05) => p.setTargetAtTime(v, ctx.currentTime, t);
+    return {
+      // rpm and speed run from 0 to 1; gas is 0 or 1; tone is the biome's wind, in hertz
+      set(rpm, speed, gas, tone) { osc.forEach(([s, m]) => to(s.frequency, (44 + rpm * 128) * m)); to(lp.frequency, 260 + rpm * 900 + gas * 500); to(out.gain, .055 + rpm * .035 + gas * .03, .08); to(wind.gain, speed * speed * .1, .2); to(f.frequency, tone, .8); },
+      hush() { to(out.gain, 0, .1); to(wind.gain, 0, .1); },
+      stop() { this.hush(); setTimeout(() => { osc.forEach(([s]) => s.stop()); air.stop(); out.disconnect(); wind.disconnect(); }, 700); }
+    };
+  }
   /* ---- scenes: which track is playing. null is the site's own music. ---- */
   let wanted = null, playing = null, mainBus, mixLead = 1, mixRate = 1;
   const fade = (p, to, t) => p.setTargetAtTime(to, ctx.currentTime, t);
@@ -235,7 +274,7 @@
     play, applyMode, setMuted, get muted() { return muted; },
     get state() { return { ctx: ctx?.state, layers: src.length, volume: band?.gain.value, sfx: fxBus?.gain.value }; },
     layer, track, // let tests inspect the music
-    scene, mix, dip, prepare(id) { if (ctx) track(id).catch(() => {}); },
+    scene, mix, dip, motor, prepare(id) { if (ctx) track(id).catch(() => {}); },
     get scene_() { return playing && { id: playing.id, bus: playing.bus.gain.value, lead: playing.lead.gain.value, main: mainBus?.gain.value }; },
     // Seconds into the running track, or null.
     clock(id) { return playing?.id === id && ctx.state === "running" ? Math.max(0, ctx.currentTime - playing.at) : null; },
@@ -243,5 +282,5 @@
     duck(on) { ducked = on; if (ctx) volume(on ? .15 : .8); }
   };
   if (globalThis.AudioContext) music().catch(err => console.warn("Music unavailable:", err));
-  else Object.assign(HG.audio, { play: async () => {}, scene() {}, prepare() {} });
+  else Object.assign(HG.audio, { play: async () => {}, scene() {}, prepare() {}, motor: () => null });
 })();

@@ -1,4 +1,4 @@
-// v1.0.0  The Settings bar: music, SFX, VFX and Aurora. Choices are kept for the next visit.
+// v1.1.0  The Settings bar: music, SFX, VFX and Aurora. Choices are kept for the next visit.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const bar = $("#settings-bar"), panel = $("#settings-panel");
@@ -29,6 +29,7 @@
   // Esc closes this panel before it does anything else.
   addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden && !$("#player").open) { e.stopImmediatePropagation(); toggle(false); bar.focus(); } });
   document.addEventListener("pointerdown", e => { if (!panel.hidden && !e.target.closest("#settings, #aurora, #bubble")) toggle(false); });
+  HG.inGame = () => !!(HG.game?.active || HG.arcade?.active); // a mini game has the screen
   HG.settingsUi = { toggle, get height() { return $("#settings").offsetHeight; } };
   paint();
 })();

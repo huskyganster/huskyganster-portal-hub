@@ -1,4 +1,4 @@
-// v3.1.0  Pixel scenes on 96x60 canvases, and the dungeon doors that open onto them.
+// v3.2.0  Pixel scenes on 96x60 canvases, and the doors that open onto them: wooden, roll-up and stairs.
 (() => {
   const HG = globalThis.HG;
   const W = 96, H = 60;
@@ -7,6 +7,14 @@
   const map = (c, rows, pal, x, y, s) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) box(c, pal[ch], x + i * s, y + j * s, s, s); }));
   const heart = (c, col, cx, cy, s) => map(c, HG.HEART, { X: col }, Math.round(cx - 3.5 * s), Math.round(cy - 3 * s), s);
   const disc = (c, col, cx, cy, r) => { for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); box(c, col, cx - w, cy + y, w * 2 + 1, 1); } };
+  // A filled shape in whole pixels, so slanted edges stay blocky.
+  function poly(c, col, pts, x = 0, y = 0) {
+    c.fillStyle = col; const ys = pts.map(p => p[1]);
+    for (let j = Math.floor(Math.min(...ys)); j < Math.max(...ys); j++) {
+      const hits = []; for (let i = 0, k = pts.length - 1; i < pts.length; k = i++) { const [a, b] = pts[i], [e, f] = pts[k]; if ((b > j + .5) !== (f > j + .5)) hits.push(a + (j + .5 - b) / (f - b) * (e - a)); }
+      hits.sort((a, b) => a - b); for (let i = 0; i + 1 < hits.length; i += 2) { const l = Math.round(hits[i]), r = Math.round(hits[i + 1]); if (r > l) c.fillRect(x + l, y + j, r - l, 1); }
+    }
+  }
   const half = [".kk.....", ".kpk....", ".kppk...", ".kppkkkk", ".kkkkkkk", "kkkkkkkw", "kkkwwkkw", "kkwwwwkw", "kkwEEwkw", "kkwEEwkw", "kkwwwwww", "kwwwwwww", ".wwwwwnn", ".wwwwwwn", "..wwwwwm", "...wwwww"];
   const husky = half.map(r => r + [...r].reverse().join(""));
 
@@ -68,6 +76,18 @@
       box(c, "#1a0f38", 0, 0, W, H); disc(c, C.pale, 70, 13, 7); for (let i = 0; i < 16; i++) { const h = 12 + i * 29 % 24; box(c, C.dark, i * 6, H - h, 6, h); box(c, "#e6d8f5", i * 6, H - h, 6, 1); if (i % 2) box(c, C.rose, i * 6 + 2, H - h + 4, 2, 2); }
       for (let i = 0; i < 30; i++) box(c, i % 3 ? "#cdb8ee" : C.pale, (i * 41 + Math.sin(t + i) * 3 + W) % W, (i * 17.3 + t * (7 + i % 4 * 3)) % H, 1, 1);
     } },
+    garage: { draw(c, t) { // her car from the front, lights coming up
+      box(c, "#1c1033", 0, 0, W, H); for (let x = 0; x < W; x += 12) box(c, C.dark, x, 0, 1, 40); box(c, C.mid, 0, 42, W, 18); box(c, Math.floor(t * 6) % 23 ? C.vio : C.pur, 14, 5, 68, 2); c.globalAlpha = .2; box(c, C.vio, 10, 7, 76, 5); c.globalAlpha = 1;
+      poly(c, C.wine, [[30, 24], [36, 12], [60, 12], [66, 24]]); poly(c, C.mid, [[34, 23], [38, 14], [58, 14], [62, 23]]); box(c, C.wine, 22, 23, 52, 20); box(c, C.red, 22, 23, 52, 2); box(c, C.mid, 24, 39, 48, 5); box(c, C.mid, 25, 44, 9, 6); box(c, C.mid, 62, 44, 9, 6); box(c, C.mid, 38, 30, 20, 6);
+      const on = .6 + Math.sin(t * 2) * .4; for (const x of [25, 60]) { box(c, C.pale, x, 29, 11, 6); c.globalAlpha = .25 * on; disc(c, C.pale, x + 5, 32, 10); c.globalAlpha = 1; } c.globalAlpha = .5; box(c, C.vio, 20, 50, 56, 3); c.globalAlpha = 1;
+    } },
+    code: { draw(c, t) { // two screens, a blinking cursor and nothing typed yet
+      box(c, "#170c2c", 0, 0, W, H); for (let i = 0; i < 16; i++) { const x = i * 6 + 1, y = (i * 23 + t * (9 + i % 5 * 4)) % 80 - 12; for (let k = 0; k < 4; k++) { c.globalAlpha = .5 - k * .11; box(c, i % 3 ? C.pur : C.wine, x, y - k * 5, 3, 3); } } c.globalAlpha = 1;
+      box(c, "#3b2a4d", 0, 50, W, 10); box(c, "#4a3560", 0, 50, W, 1);
+      for (const [x, w] of [[8, 42], [56, 32]]) { box(c, "#3b2a4d", x, 14, w, 30); box(c, C.mid, x + 2, 16, w - 4, 25); box(c, "#3b2a4d", x + w / 2 - 3, 44, 6, 4); box(c, "#3b2a4d", x + w / 2 - 8, 48, 16, 2); }
+      box(c, C.rose, 13, 20, 2, 1); box(c, C.rose, 14, 21); box(c, C.rose, 13, 22, 2, 1); if (Math.floor(t * 1.6) % 2) box(c, C.pale, 18, 20, 3, 4); heart(c, C.wine, 72, 28, 2);
+      box(c, C.dark, 14, 52, 34, 5); for (let i = 0; i < 10; i++) box(c, i === Math.floor(t * 3) % 10 ? C.rose : C.pur, 16 + i * 3, 54, 2, 1);
+    } },
     gate: { draw(c, t) {
       box(c, C.wine, 0, 0, W, H); box(c, C.mid, 0, 48, W, 12); for (let x = 0; x < W; x += 6) box(c, C.dark, x, 48, 5, 2);
       box(c, "#8d5450", 32, 2, 32, 50); for (let y = 2; y < 52; y += 6) for (const x of [32, 58]) { box(c, C.rose, x, y, 5, 5); } for (let x = 38; x < 58; x += 6) { box(c, C.rose, x, 2, 5, 5); box(c, C.rose, x, 46, 5, 5); }
@@ -80,12 +100,14 @@
   const DW = 64, DH = 92, rnd = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return v - Math.floor(v); };
   const reach = (y, r) => y < 30 ? (30 - y > r ? -1 : Math.floor(Math.sqrt(r * r - (30 - y) ** 2))) : r; // half-width of the arch at row y
   function sheet(w, h, draw) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d")); return cv; }
-  function door(wood, icon) {
+  function door(wood, icon, kind) {
     const stone = sheet(DW, DH, c => { for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) {
       const d = Math.abs(x - 31.5), out = reach(y, 23), inn = reach(y, 16); if (d > out || (inn >= 0 && d < inn)) continue;
       const a = y < 30 ? Math.floor((Math.atan2(30 - y, x - 31.5) / Math.PI) * 9) : Math.floor(y / 8) + (x < 32 ? 20 : 40), edge = y >= 30 ? y % 8 === 7 : Math.hypot(x - 31.5, 30 - y) > 22 || (Math.atan2(30 - y, x - 31.5) / Math.PI * 9 % 1) < .12;
       const k = rnd(a, 3) * .5 + rnd(x, y) * .22; c.fillStyle = edge ? "#6b3a40" : k > .5 ? "#e0ab9b" : k > .28 ? "#cb9084" : "#b0736d"; c.fillRect(x, y, 1, 1);
     } });
+    if (kind === "stairs") return { kind, stone };
+    if (kind === "roll") return { kind, stone, scene: sheet(W, H, () => {}), leaves: sheet(32, 78, c => { for (let y = 0; y < 78; y++) { const s = y % 6; box(c, s === 0 ? "#2b1c3d" : s === 1 ? "#8b7396" : s < 4 ? "#6a5478" : "#54406a", 0, y, 32, 1); } map(c, icon, { X: C.mid, o: C.mid }, 7, 27, 2); map(c, icon, { X: C.rose, o: C.red }, 6, 26, 2); for (let x = -8; x < 32; x += 8) for (let j = 0; j < 5; j++) box(c, C.rose, x + j, 70 + j, 4, 1); box(c, C.mid, 0, 69, 32, 1); box(c, C.mid, 0, 75, 32, 3); box(c, C.rose, 12, 76, 8, 1); }) };
     const leaves = sheet(32, 78, c => { for (let y = 0; y < 78; y++) for (let x = 0; x < 32; x++) {
       if (Math.abs(x - 15.5) > reach(y + 14, 16)) continue;
       const seam = x % 5 === 0 || x === 15 || x === 16, band = [22, 23, 24, 62, 63, 64].includes(y);
@@ -100,13 +122,22 @@
     box(c, "#6b3a40", x - 1, y + 3, 3, 9); box(c, C.rose, x - 2, y + 2, 5, 2);
     const h = 5 + Math.round(Math.sin(t * 11 + x) + Math.sin(t * 17 + x * 2)); box(c, C.red, x - 2, y + 2 - h, 5, h); box(c, C.rose, x - 1, y + 3 - h * .8, 3, h * .8 - 1); box(c, C.pale, x, y - 1, 1, 3); box(c, C.red, x + Math.round(Math.sin(t * 6)), y - h - 1, 1, 3);
   }
+  // A stone staircase climbing into the light, with a sign that glows brighter when you point at it.
+  function drawStairs(c, t, open) {
+    for (let y = 14; y < DH; y++) { const w = reach(y, 16); if (w > 0) box(c, y < 46 ? "#3a1a5e" : C.dark, 32 - w, y, w * 2, 1); }
+    c.globalAlpha = .25 + open * .5; for (const r of [15, 11, 7]) { c.save(); c.beginPath(); c.rect(16, 14, 32, 50); c.clip(); disc(c, r === 7 ? C.pale : C.rose, 32, 32, r); c.restore(); } c.globalAlpha = 1;
+    for (let i = 0; i < 9; i++) { const y = 84 - i * 5, w = 32 - i * 1.6, k = i / 9; box(c, ["#6b3a40", "#7a4548", "#8d5450"][Math.min(2, Math.floor(k * 3))], 32 - w / 2, y, w, 8); box(c, i > 5 ? C.pale : C.rose, 32 - w / 2, y, w, 1); box(c, C.mid, 32 - w / 2, y + 5, w, 1); }
+    const up = Math.floor(t * 3) % 3; for (let i = 0; i < 3; i++) { c.globalAlpha = i === up ? 1 : .35; box(c, C.pale, 31, 60 - i * 8, 2, 1); box(c, C.pale, 30, 61 - i * 8, 4, 1); box(c, C.pale, 29, 62 - i * 8, 2, 1); box(c, C.pale, 33, 62 - i * 8, 2, 1); } c.globalAlpha = 1;
+  }
   function drawDoor(v, t) {
     const { c, art, open } = v; c.clearRect(0, 0, DW, DH);
+    if (art.kind === "stairs") { flame(c, 4, 42, t); flame(c, DW - 5, 42, t + 3); drawStairs(c, t, open); c.drawImage(art.stone, 0, 0); return; }
     flame(c, 3 + 1, 42, t); flame(c, DW - 5, 42, t + 3);
     if (open > .01) {
       ANIMS[v.id].draw(art.scene.getContext("2d"), t);
       for (let y = 14; y < DH; y++) { const w = reach(y, 16); if (w > 0) c.drawImage(art.scene, 48 - w, (y - 14) / 78 * 59, w * 2, 1, 32 - w, y, w * 2, 1); }
     }
+    if (art.kind === "roll") { const h = Math.round(78 * (1 - open * .86)); c.save(); c.beginPath(); for (let y = 14; y < DH; y++) { const r = reach(y, 16); if (r > 0) c.rect(32 - r, y, r * 2, 1); } c.clip(); if (h) c.drawImage(art.leaves, 0, 78 - h, 32, h, 16, 14, 32, h); c.restore(); c.drawImage(art.stone, 0, 0); return; }
     const w = 16 * (1 - open * .82); c.drawImage(art.leaves, 0, 0, 16, 78, 16, 14, w, 78); c.drawImage(art.leaves, 16, 0, 16, 78, 48 - w, 14, w, 78);
     c.drawImage(art.stone, 0, 0);
   }
@@ -115,9 +146,9 @@
   let time = 1.8, last = 0;
   const watch = new IntersectionObserver(es => es.forEach(e => { live.get(e.target).on = e.isIntersecting; }));
   const paint = v => v.art ? drawDoor(v, time) : ANIMS[v.id].draw(v.c, time);
-  function mount(cv, id, wood, icon) {
+  function mount(cv, id, wood, icon, kind) {
     cv.width = wood ? DW : W; cv.height = wood ? DH : H;
-    const v = { c: cv.getContext("2d"), id, on: true, open: 0, goal: 0, art: wood && door(wood, icon) }; v.c.imageSmoothingEnabled = false;
+    const v = { c: cv.getContext("2d"), id, on: true, open: 0, goal: 0, art: wood && door(wood, icon, kind) }; v.c.imageSmoothingEnabled = false;
     live.set(cv, v); watch.observe(cv); paint(v);
   }
   // Swings a door towards 0 (shut) or 1 (open).
@@ -135,5 +166,5 @@
       if (!mortar && (y % 8 === 0 || rnd(x, y) > .93)) { c.fillStyle = "rgba(217,161,145,.09)"; c.fillRect(x, y, 1, 1); }
     } }).toDataURL();
   }
-  HG.anims = { box, mount, swing, bricks, pixel: map };
+  HG.anims = { box, mount, swing, bricks, pixel: map, poly, disc };
 })();

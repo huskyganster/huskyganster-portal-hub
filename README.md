@@ -5,12 +5,28 @@ A pixel dungeon for everything Huskyganster, in wine red, midnight purple, dark 
 ## How it works
 
 1. **The portal**: a live heart-shaped portal. Press Enter portal.
-2. **The hall**: six dungeon doors. They open a crack when you point at them and swing open when you click.
-3. **The rooms**: YouTube, TikTok, Roblox, Discord, About me and Linktree. YouTube is a second hall with two doors: Music (videos, remixes and playlists) and Gaming. The Back button and Escape go up one level.
+2. **The hall**: eight dungeon doors, Aurora's small one and a staircase. They open a crack when you point at them and swing open when you click.
+3. **The rooms**: YouTube, TikTok, Roblox, Discord, About me, Linktree, Aurora's room, her garage, the Code room and the 2nd floor (still under construction). YouTube is a second hall with two doors: Music (videos, remixes and playlists) and Gaming. The Back button and Escape go up one level.
 
 **Settings** sits at the bottom of every screen: music and SFX volume, VFX (full, less, off) and Aurora on or off. Choices are kept in the visitor's browser.
 
 **Aurora** is a sleepy goth mechanic who roams the rooms. Tap her to feed her or ask for help; she walks visitors to the room they asked for. Her lines are pre-written, there is no AI behind her.
+
+**Every room has its own game**, behind the Play button in that room. Best scores are kept in the visitor's browser.
+
+| Room | Game |
+| --- | --- |
+| Music | Beat drop: hit the notes on the beat |
+| Gaming | Glitch hunters: arcade shooter with a boss |
+| TikTok | Doom scroll: tap good clips, skip bad ones |
+| Roblox | Mega obby: one long level with ten checkpoints |
+| Discord | Text storm: dodge messages for 60 seconds |
+| About me | Fetch: catch the ball as the husky |
+| Linktree | Link up: turn the links to join the chain |
+| Aurora's room | Music box: repeat the tune |
+| Garage | Night drive: dodge freeway traffic through five biomes |
+
+Night drive keys: W gas, S brake, A and D steer, Space or N nitro. Escape leaves any game, and opening Settings pauses it.
 
 **Play with me**, in Aurora's menu, opens a side-scrolling mini game. Walk to a door and press W to enter a level, collect hearts and reach the portal. Keys: A and D (or arrows) to move, W or Space to jump, S to duck or drop through thin platforms, Escape to leave. Phones get a round joystick and a jump button. There are seven levels, each with its own rules and music. Best hearts and time are kept in the visitor's browser.
 
@@ -41,8 +57,12 @@ Then open http://localhost:4173. There is nothing to install besides Node.js.
 | Aurora: look, lines, food, questions | `js/aurora.js` |
 | Mini game: levels, rules, art | `js/game.js`; the levels are in `js/levels.js`. Run `npm test` after changing one: it plays them all and checks that every heart can be reached |
 | Aurora's room | `js/room.js` |
+| Garage and 2nd floor | `js/places.js` |
+| Code room lists | `code` in `data/site.js`: `made` and `next`, both empty for now |
+| Room games | `js/games.js`; the shared controls, score and panels are in `js/arcade.js` |
+| Traffic racer | `js/racer.js` |
 | Lullaby and level music | `js/scores.js` |
-| Aurora's sprite sheet | `assets/aurora.webp`, 8 frames across, 15 rows, 112x122 each |
+| Aurora's sprite sheet | `assets/aurora.webp`, 8 frames across, 16 rows, 112x122 each |
 | Aurora in pajamas, for her room | `assets/aurora-pajamas.webp`, the same frames in the same places. Asleep in bed is drawn in `js/room.js` |
 | Settings bar | `js/settings.js`, defaults in `js/portal.js` |
 

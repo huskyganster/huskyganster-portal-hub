@@ -41,8 +41,9 @@
   }
 
   /* ---- music: her lullaby here, the site's own music everywhere else ---- */
-  const here = () => HG.nav.at === "bedroom" && !HG.game?.active;
-  function tune() { if (HG.game?.active) return; HG.audio.scene(here() && own ? "lullaby" : null); if (here() && own) HG.audio.mix?.(asleep() ? .3 : 1, asleep() ? .88 : 1); }
+  const here = () => HG.nav.at === "bedroom" && !HG.inGame();
+  // The garage has its own music too; js/places.js looks after it.
+  function tune() { if (HG.nav.at === "garage") return; if (HG.inGame()) return; HG.audio.scene(here() && own ? "lullaby" : null); if (here() && own) HG.audio.mix?.(asleep() ? .3 : 1, asleep() ? .88 : 1); }
 
   /* ---- the picture ---- */
   let time = 0, last = 0, talkUntil = 0, seen = 0;

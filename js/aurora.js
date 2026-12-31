@@ -1,4 +1,4 @@
-// v2.2.0  Aurora: a sleepy goth mechanic who roams, eats, answers questions and walks visitors to rooms.
+// v2.3.0  Aurora: a sleepy goth mechanic who roams, dances, eats, fixes things, answers questions and walks visitors to rooms.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s);
   const root = $("#aurora"), body = $("#aurora-body"), cv = body.firstElementChild, bubble = $("#bubble"), line = bubble.querySelector("p"), choices = bubble.querySelector(".choices");
@@ -11,14 +11,15 @@
   sheet.onload = () => draw(); sheet.src = "assets/aurora.webp";
   // The same frames in pajamas, worn everywhere in her own room. Loaded once the visitor is past the first screen.
   const pajamas = new Image(); pajamas.onload = () => draw();
-  const cosy = () => HG.nav.at === "bedroom" && !HG.game?.active;
+  const cosy = () => HG.nav.at === "bedroom" && !HG.inGame();
   function pack() { if (!pajamas.src && HG.nav.at !== "gate") { pajamas.onerror = () => { pajamas.failed = true; draw(); }; pajamas.src = "assets/aurora-pajamas.webp"; } }
   // pose: [frames as row * 8 + column, frames per second]
   const at = (row, ...cols) => cols.map(c => row * 8 + c), OPEN = 88, BLINK = 89;
   const POSES = {
     walk: [at(1, 1, 3, 5, 7), 5], run: [at(1, 0, 1, 2, 3, 4, 5, 6, 7), 14], fly: [at(12, 0, 1, 2, 1), 8],
     wave: [at(3, 0, 1, 2, 3, 2, 3, 2, 1), 6], ask: [at(6, 0, 1, 2, 3, 4, 3, 4, 1), 4], think: [at(8, 0, 1, 2, 2, 3, 2, 4, 5), 2],
-    sleep: [at(5, 3, 4, 4, 5), 1.2], yawn: [[89, 92, 92, 92, 89], 3], tinker: [[93, 94], 4], press: [[95], 1], shy: [[91], 1], drowsy: [[90, 90, 90, 89], 2], eat: [at(8, 1, 2, 1, 3), 5], scared: [at(5, 3, 4, 4, 4), 3]
+    sleep: [at(5, 3, 4, 4, 5), 1.2], yawn: [[89, 92, 92, 92, 89], 3], tinker: [[93, 94], 4], press: [[95], 1], shy: [[91], 1], drowsy: [[90, 90, 90, 89], 2], eat: [at(8, 1, 2, 1, 3), 5], scared: [at(5, 3, 4, 4, 4), 3],
+    dance: [at(15, 0, 1, 2, 3), 3.2], sit: [at(15, 4, 4, 4, 4, 4, 5), 1.6], fix: [at(15, 6, 7), 3.5], hum: [[89, 89, 90, 89], 1.4]
   };
   let pose = "idle", facing = 1, time = 0, since = 0, mouse = null;
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") mouse = { x: e.clientX, y: e.clientY, t: time }; }, { passive: true });
@@ -42,6 +43,8 @@
     if (pose === "eat") { const n = Math.max(0, 12 - Math.floor(t * 5)); out.imageSmoothingEnabled = false; if (n) out.drawImage(plate.canvas, 0, 0, n, 12, 58, 78, n * 2, 24); out.imageSmoothingEnabled = true; }
     if (HG.calm) return;
     if (pose === "sleep") { out.fillStyle = "#f3cfc2"; for (let i = 0, k = Math.floor(t * 1.2) % 3; i <= k; i++) { const s = 2 + i, a = 108 + i * 13, b = 44 - i * 14; out.fillRect(a, b, s * 4, s); out.fillRect(a + s * 2, b + s, s, s); out.fillRect(a + s, b + s * 2, s, s); out.fillRect(a, b + s * 3, s * 4, s); } }
+    if (pose === "dance" || pose === "hum") for (let i = 0; i < 2; i++) { const p = (t * .5 + i * .5) % 1, a = (i ? 112 : 40) + Math.sin(p * 7) * 4, b = 40 - p * 34; out.globalAlpha = 1 - p; out.fillStyle = i ? "#b893e6" : "#d9a191"; out.fillRect(a, b, 5, 4); out.fillRect(a + 4, b - 11, 2, 12); out.fillRect(a + 4, b - 11, 6, 3); out.globalAlpha = 1; }
+    if (pose === "fix" && Math.floor(t * 3.5) % 2 && HG.settings.vfx !== "off") for (let i = 0; i < 5; i++) { out.fillStyle = i % 2 ? "#fff4ef" : "#f0c06a"; out.fillRect(118 + (i * 17 + Math.floor(t * 9) * 5) % 22, 92 + (i * 11 + Math.floor(t * 9) * 7) % 20, 3, 3); }
     if (pose === "fly" && HG.settings.vfx !== "off") for (let i = 0; i < 6; i++) { const p = (t * 1.3 + i / 6) % 1; out.globalAlpha = 1 - p; out.fillStyle = i % 2 ? "#d9a191" : "#b893e6"; out.fillRect(50 + (i * 37) % 60 + Math.sin(t * 5 + i) * 4, 118 + p * 28, 4, 4); out.globalAlpha = 1; }
   }
   function set(p) { if (p !== pose) since = time; pose = p; if (HG.calm) draw(); }
@@ -65,6 +68,7 @@
   function frame(now) {
     time += Math.min((now - last) / 1000, .25) * HG.speed; last = now;
     if (!root.hidden && !document.hidden) {
+      if (mode === "work" && !trip) stand();
       if (trip) { const p = Math.min(1, (now - trip.t0) / trip.ms); if (p >= 0) place(trip.x0 + (trip.x1 - trip.x0) * p, trip.y0 + (trip.y1 - trip.y0) * p + Math.sin(p * Math.PI) * trip.hop); }
       draw();
     }
@@ -120,18 +124,42 @@
     dispatchEvent(new CustomEvent("hg-sleep"));
     riseEnd = setTimeout(() => { vanish(false); place(keep(r.x + r.width * .7), Math.max(floor(), innerHeight - r.bottom)); mode = "talk"; set("drowsy"); dispatchEvent(new CustomEvent("hg-sleep")); say(line, [], 2400); }, HG.calm ? 200 : 2100);
   }
+  /* ---- her jobs: the door on the 2nd floor, and now and then her own car. under: she is below it, drawn by js/places.js ---- */
+  let fixing = null, under = false, lastMove = "";
+  const post = () => HG.nav.at === "upstairs" ? { el: "#upstairs-den", x: .44, y: .83, pose: "fix" } : HG.nav.at === "garage" && fixing === "hood" ? { el: "#garage-den", x: .865, y: .8, pose: "tinker" } : null;
+  const spotOf = p => { const r = $(p.el).getBoundingClientRect(); return [keep(r.x + r.width * p.x), innerHeight - r.y - r.height * p.y]; };
+  function stand() { const p = post(); if (p) { const [a, b] = spotOf(p); if (Math.round(a) !== Math.round(x) || Math.round(b) !== Math.round(y)) place(a, b); } }
+  function work() { mode = "work"; facing = 1; stand(); set(post().pose); }
+  function slide(yes) { under = yes; vanish(yes); under = yes; if (yes) { mode = "under"; halt(); clearTimeout(next); } dispatchEvent(new CustomEvent("hg-sleep")); }
+  function crawl() { const r = $("#garage-den").getBoundingClientRect(); fixing = null; slide(false); place(keep(r.x + r.width * .5), Math.max(floor(), innerHeight - r.y - r.height * .9)); mode = "talk"; set("idle"); }
+  function drive() { // someone tapped the car
+    if (mode === "eat" || mode === "tour") return;
+    const busy = under || mode === "work", mine = ++run; if (under) crawl(); mode = "talk"; halt(); clearTimeout(next); fixing = null; dispatchEvent(new CustomEvent("hg-sleep"));
+    const ask = () => { set("ask"); say("do you wanna drive it?", [["Yes", () => { hush(); HG.arcade.open("race"); }], ["Maybe later", () => { set("shy"); say("okay. she'll wait for you.", [], 1600); }]]); first(); };
+    if (!busy) { ask(); return; }
+    set("tinker"); say("hold on... let me wipe my hands.", []); setTimeout(() => { if (mine === run && mode === "talk") ask(); }, 1900);
+  }
+  function greet() { // a line when the visitor walks in on their own
+    const text = HG.nav.at === "upstairs" ? "oh... hi. this door is under construction. come back soon, okay?" : HG.nav.at === "garage" && !under ? pick(CAR) : null; if (!text) return;
+    mode = "talk"; clearTimeout(next); if (!post()) set("shy"); say(text, [], 3600);
+  }
+  const CAR = ["this is my car... i built most of her myself.", "i like how she sounds at night. it's kinda like a lullaby.", "wine red. it was the only color that felt right."];
   async function think() {
-    if (mode !== "free" || root.hidden || HG.calm) return;
+    if (mode !== "free" || root.hidden) return;
+    const job = post(); if (job) { const [a, b] = spotOf(job); if (HG.calm || Math.hypot(a - x, b - y) < 8) { work(); return; } if (await walk(a, b, 130 * HG.speed, 0, Math.abs(b - y) > 40 ? "fly" : "walk") && mode === "free") work(); return; }
+    if (HG.calm) return;
     if (document.hidden || $("#player").open) { free(2000); return; }
-    if ((performance.now() - busyAt > 25000 || Math.random() < .05) && await nap()) return;
+    if (performance.now() - busyAt > 25000 && await nap()) return;
     if (performance.now() - busyAt > 45000) { mode = "sleep"; await walk(spot(), floor(), 60 * HG.speed); if (mode === "sleep") set("sleep"); return; }
-    const what = covers(x) ? "walk" : pick(["walk", "walk", "walk", "fly", "tinker", "yawn", "think", "idle"]);
+    const what = covers(x) ? "walk" : pick(["walk", "walk", "walk", "fly", "dance", "sit", "hum", "nap", "tinker", "yawn", "think", "idle"].filter(w => w === "walk" ? lastMove !== "walk" || Math.random() < .5 : w !== lastMove));
+    lastMove = what; if (what === "nap") { if (!await nap()) { mode = "sleep"; set("sleep"); clearTimeout(next); next = setTimeout(() => mode === "sleep" && !napping && free(400), 9000); } return; }
     if (what === "walk") { if (await walk(spot(), floor(), 55 * HG.speed) && mode === "free") free(1500 + Math.random() * 2500); return; }
     if (what === "fly") { // a short flight, landing somewhere else
       const far = spot(); if (await walk((x + far) / 2, floor() + 90, 110 * HG.speed, 0, "fly") && mode === "free" && await walk(far, floor(), 110 * HG.speed, 0, "fly") && mode === "free") free(1500);
       return;
     }
-    set(what); clearTimeout(next); next = setTimeout(() => mode === "free" && free(400), { tinker: 3200, yawn: 1700, think: 4000, idle: 2500 }[what] / HG.speed);
+    if (what === "hum") [0, 420, 900, 1500].forEach((ms, i) => setTimeout(() => mode === "free" && pose === "hum" && HG.audio.play("blip", true, [.75, .84, 1, .84][i]), ms));
+    set(what); clearTimeout(next); next = setTimeout(() => mode === "free" && free(400), { tinker: 3200, yawn: 1700, think: 4000, idle: 2500, dance: 5000, sit: 6500, hum: 4000 }[what] / HG.speed);
   }
   for (const t of ["pointermove", "pointerdown", "keydown", "scroll"]) addEventListener(t, () => { busyAt = performance.now(); }, { passive: true, capture: true });
   let settle = 0;
@@ -139,8 +167,8 @@
 
   function menu(text) {
     if (mode === "tour" || mode === "eat" || mode === "wake") return;
-    const asleep = mode === "sleep"; mode = "talk"; halt(); clearTimeout(next); set(asleep ? "shy" : "idle"); body.setAttribute("aria-expanded", "true");
-    say(text ?? (asleep ? "oh... i wasn't sleeping. okay, maybe a little." : pick(["hm? do you need something?", "oh, hi again.", "i'm listening... mostly."])), [["Feed me", () => feed()], ["Play with me", play], ["Ask for help", help], ["Bye", bye]]); first();
+    const asleep = mode === "sleep", atCar = mode === "work" && HG.nav.at === "garage"; mode = "talk"; halt(); clearTimeout(next); set(asleep ? "shy" : "idle"); body.setAttribute("aria-expanded", "true");
+    say(text ?? (asleep ? "oh... i wasn't sleeping. okay, maybe a little." : pick(["hm? do you need something?", "oh, hi again.", "i'm listening... mostly."]).replace(/^.*$/, t => atCar && !asleep ? "oh... almost done. one more bolt." : t)), [["Feed me", () => feed()], ["Play with me", play], ["Ask for help", help], ["Bye", bye]]); first();
   }
   async function play() {
     const mine = ++run; mode = "talk"; set("wave"); say("you want to play? ...okay. follow me.", []);
@@ -183,7 +211,7 @@
   // Stops whatever she is in the middle of.
   function drop() { run++; halt(); clearTimeout(riseEnd); food.className = ""; vanish(false); }
   // Out of sight while she goes through a door; her speech box goes with her.
-  function vanish(yes) { if (!yes) { rising = 0; if (napping) { napping = false; dispatchEvent(new CustomEvent("hg-sleep")); } } root.classList.toggle("gone", yes); bubble.classList.toggle("gone", yes); }
+  function vanish(yes) { if (!yes) { rising = 0; if (napping || under) { napping = under = false; dispatchEvent(new CustomEvent("hg-sleep")); } } root.classList.toggle("gone", yes); bubble.classList.toggle("gone", yes); }
 
   /* ---- questions and tours ---- */
   const go = id => () => tour(id), back = ["Something else", help];
@@ -194,7 +222,7 @@
       ["How do I add Huskyganster?", () => { say("roblox or discord?", [["Roblox", go("roblox")], ["Discord", go("discord")], back]); first(); }],
       ["What do S, R and I mean?", () => { say("s is slowed, r is reverb, i is instrumental. mix them how you like.", [["Show me", go("remixes")], back]); first(); }],
       ["How do I turn the music down?", music], ["How do I go back?", goBack], ["Who is Huskyganster?", go("about")],
-      ["Where do you sleep?", () => tour("bedroom", "um... it's a little messy. sorry.")]
+      ["Where do you sleep?", () => tour("bedroom", "um... it's a little messy. sorry.")], ["Can I see your car?", () => tour("garage", "my car? ...okay. she's this way.")], ["What's on the 2nd floor?", go("upstairs")]
     ]); first();
   }
   function glow(el) { el.classList.remove("glow"); void el.offsetWidth; el.classList.add("glow"); setTimeout(() => el.classList.remove("glow"), 4200); }
@@ -205,7 +233,7 @@
   }
   const WELCOME = {
     remixes: "flip s, r and i... try all three.", playlists: "every version of every song.", gaming: "it gets loud in here. in a good way.", music: "put your headphones on.",
-    roblox: "that button adds huskyganster.", discord: "that button adds huskyganster.", about: "this is huskyganster's room. there's a husky.", bedroom: "this is... my room."
+    roblox: "that button adds huskyganster.", discord: "that button adds huskyganster.", about: "this is huskyganster's room. there's a husky.", bedroom: "this is... my room.", garage: "this is my car. tap her if you wanna drive.", upstairs: "this door is under construction. come back soon, okay?", code: "it's empty for now. something's coming."
   };
   async function tour(dest, intro = "okay... stay close, i'll take you.") {
     drop(); const mine = run, on = () => mine === run; clearTimeout(next);
@@ -220,7 +248,7 @@
       if (!up) { el.scrollIntoView({ block: "center", behavior: "instant" }); await wait(80); if (!on()) return; }
       const r = el.getBoundingClientRect(), tx = r.x + r.width / 2, ty = door ? Math.max(floor(), innerHeight - r.bottom) : innerHeight - r.bottom - tall() + 14;
       // She runs to doors and stands on the step; for buttons she flies up.
-      if (!await walk(tx, ty, 560, door ? 0 : 60, door && y <= floor() + 60 ? "run" : "fly") || !on()) return;
+      if (!await walk(tx, ty, 560, door ? 0 : 60, door && Math.abs(ty - y) < 60 ? "run" : "fly") || !on()) return;
       set("press"); await wait(160); if (!on()) return;
       const was = HG.nav.at, panel = "panelLink" in el.dataset; el.classList.add("pressed"); setTimeout(() => el.classList.remove("pressed"), 220);
       el.click();
@@ -249,11 +277,12 @@
   /* ---- where and when she is around ---- */
   function sync(e) {
     pack();
-    const here = HG.settings.aurora && HG.nav.at !== "gate" && !HG.game?.active;
+    const here = HG.settings.aurora && HG.nav.at !== "gate" && !HG.inGame();
     if (e?.type === "hg-settings" && here === !root.hidden) return; // a slider moved, nothing about her changed
-    const inBed = napping || rising > 0;
+    const inBed = napping || rising > 0 || under, walkedIn = e?.type === "hg-view" && e.detail.from && HG.nav.roomOf(e.detail.from) !== HG.nav.roomOf(HG.nav.at);
+    if (e?.type === "hg-view" || HG.inGame()) { fixing = HG.nav.at === "garage" && walkedIn && mode !== "tour" && !HG.inGame() && Math.random() < 1 / 3 ? pick(["hood", "under"]) : null; clearTimeout(hello); if (walkedIn && here && greeted && mode !== "tour") hello = setTimeout(() => { if (mode === "free" || mode === "work") greet(); }, 1100); }
     vanish(false); // a new room never starts with her invisible
-    if (here && inBed) { clearTimeout(riseEnd); halt(); place(keep(x), floor()); free(); return; } // the visitor left while she was in bed
+    if (here && inBed) { clearTimeout(riseEnd); halt(); place(keep(x), floor()); free(); begin(); return; } // the visitor left while she was in bed
     if (!here) { if (!root.hidden) { drop(); clearTimeout(next); mode = "free"; bubble.hidden = true; clearInterval(typing); root.hidden = true; } return; }
     if (root.hidden) {
       root.hidden = false; place(keep(innerWidth * .78), floor()); draw();
@@ -261,21 +290,25 @@
       free(1500);
       if (!greeted) { greeted = true; setTimeout(() => { if (mode === "free" && !root.hidden) { mode = "talk"; halt(); clearTimeout(next); set("wave"); say("oh... hi. i'm aurora. i keep the doors working here.", [], 3000); } }, 1300); }
     } else if (mode === "talk") hush();
+    begin();
   }
-  function ground() { if (root.hidden || mode === "tour") return; if (trip) { halt(); free(300); } place(keep(x), floor()); if (food.className) food.style.transform = food.style.transform.replace(/,\s*[-\d.]+px/, `,${-floor()}px`); }
+  let hello = 0;
+  // Already at work when the door opens.
+  function begin() { if (root.hidden || mode === "tour" || mode === "eat") return; if (fixing === "under") slide(true); else if (post()) { halt(); clearTimeout(next); bubble.hidden = true; work(); } else if (mode === "work") free(300); }
+  function ground() { if (root.hidden || mode === "tour" || mode === "work" || mode === "under") return; if (trip) { halt(); free(300); } place(keep(x), floor()); if (food.className) food.style.transform = food.style.transform.replace(/,\s*[-\d.]+px/, `,${-floor()}px`); }
   addEventListener("hg-view", sync); addEventListener("hg-settings", sync); addEventListener("hg-game", sync); addEventListener("hg-floor", ground); addEventListener("resize", ground);
   // Thunder: she jumps and hides her face.
   addEventListener("hg-fx", e => {
-    if (e.detail !== "storm" || HG.settings.vfx !== "full" || root.hidden || (mode !== "free" && mode !== "talk")) return;
+    if (e.detail !== "storm" || HG.settings.vfx !== "full" || root.hidden || (mode !== "free" && mode !== "talk") || post()) return;
     const mine = ++run; mode = "scared"; halt(); clearTimeout(next); hush(); set("scared");
     walk(x + 1, floor(), 1, 34, "scared").then(async () => { if (mine !== run) return; set("scared"); await wait(1300); if (mine === run && mode === "scared") { mode = "talk"; set("shy"); say("...is the thunder gone?", [], 1800); } });
   });
   // js/room.js: she says a line about something in her room.
   function tell(text, how, snacks) {
-    if (mode === "eat" || mode === "wake") return; drop(); mode = "talk"; clearTimeout(next); set(how);
+    if (mode === "eat" || mode === "wake" || mode === "tour" || under) return; drop(); mode = "talk"; clearTimeout(next); if (!post() || HG.nav.at === "garage") set(how);
     say(text, snacks ? Object.keys(FOODS).map(id => [id[0].toUpperCase() + id.slice(1), () => feed(id)]) : [], snacks ? 0 : 3200); if (snacks) first();
   }
   const wakeUp = () => { if (napping) { run++; rise("oh... i wasn't sleeping. okay, maybe a little."); } };
-  HG.aurora = { pajamas, tell, wake: wakeUp, food: foodArt, get napping() { return napping; }, get rising() { return rising ? (performance.now() - rising) / 1000 : 0; }, nap, get state() { return { wearing: cosy() && !pajamas.failed ? "pajamas" : "overalls", mode, pose, gone: root.classList.contains("gone"), x, y, hidden: root.hidden, text: line.textContent, food: food.dataset.food }; }, menu, feed, tour };
+  HG.aurora = { pajamas, tell, wake: wakeUp, food: foodArt, get napping() { return napping; }, get under() { return under; }, get fixing() { return fixing; }, drive, crawl() { if (!under) return; run++; crawl(); say("oh... almost done. one more bolt.", [["Can I drive it?", drive], ["Bye", bye]]); first(); }, fix(how) { fixing = how; vanish(false); mode = "free"; begin(); if (!how) free(200); }, move(how) { clearTimeout(next); halt(); mode = "free"; set(how); }, get rising() { return rising ? (performance.now() - rising) / 1000 : 0; }, nap, get state() { return { wearing: cosy() && !pajamas.failed ? "pajamas" : "overalls", mode, pose, gone: root.classList.contains("gone"), x, y, hidden: root.hidden, text: line.textContent, food: food.dataset.food }; }, menu, feed, tour };
   sync(); draw(); if (!HG.calm) requestAnimationFrame(frame);
 })();

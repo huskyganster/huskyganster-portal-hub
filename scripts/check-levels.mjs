@@ -13,7 +13,7 @@ if (isMainThread) {
   const stub = () => new Proxy(function () {}, { get: (t, k) => k in t ? t[k] : k === "hidden" ? true : k === Symbol.toPrimitive ? () => 0 : k === "getBoundingClientRect" ? () => ({ x: 0, y: 0, width: 1280, height: 750 }) : (t[k] = stub()), set: (t, k, v) => { t[k] = v; return true; }, apply: () => stub() });
   for (const [k, v] of Object.entries({ document: stub(), addEventListener() {}, dispatchEvent() {}, matchMedia: () => ({ matches: false }), innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1, navigator: { maxTouchPoints: 0 }, requestAnimationFrame() {}, cancelAnimationFrame() {}, localStorage: { getItem: () => null, setItem() {} }, Image: class {}, CustomEvent: class {} })) Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
   const none = () => {};
-  globalThis.HG = { settings: { vfx: "off" }, calm: true, level: 0, HEART: [], ICONS: {}, anims: { pixel: none }, audio: { play: none, scene: none, mix: none, dip: none, prepare: none, clock: () => null }, vfx: { warp: f => f?.(), leave: none, hearts: none }, nav: { at: "doors", roomOf: x => x }, settingsUi: { toggle: none } };
+  globalThis.HG = { settings: { vfx: "off" }, calm: true, level: 0, HEART: [], ICONS: {}, anims: { pixel: none }, audio: { play: none, scene: none, mix: none, dip: none, prepare: none, clock: () => null }, vfx: { warp: f => f?.(), leave: none, hearts: none }, nav: { at: "doors", roomOf: x => x }, settingsUi: { toggle: none }, inGame: () => false };
   new Function(read("levels.js"))(); new Function(read("game.js"))();
   const G = globalThis.HG.game, { id, seconds } = workerData, level = globalThis.HG_LEVELS.find(l => l.id === id), climb = !!level.climb;
   G.open(); G.start(id);

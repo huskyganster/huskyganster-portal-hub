@@ -123,6 +123,30 @@
     </div>
   </section>
 
+  <section class="view room dark" id="view-garage" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Aurora's garage</h1>
+      <div class="bedframe"><div class="den" id="garage-den"><canvas aria-hidden="true"></canvas><div class="spots" id="garage-spots"></div></div>
+        <div class="note" id="car-note" hidden><p>do you wanna drive it?</p><div><button type="button" data-drive="yes">Yes</button><button type="button" data-drive="no">Maybe later</button></div></div></div>
+      <p class="caption" id="garage-caption" aria-live="polite">Tap the car, or anything else in the garage.</p>
+    </div>
+  </section>
+
+  <section class="view room dark" id="view-upstairs" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">2nd floor</h1>
+      <div class="bedframe"><div class="den" id="upstairs-den"><canvas aria-hidden="true"></canvas><div class="spots" id="upstairs-spots"></div></div></div>
+      <p class="caption" id="upstairs-caption" aria-live="polite">This door is under construction.</p>
+    </div>
+  </section>
+
+  <section class="view room dark" id="view-code" hidden>
+    <div class="wrap">
+      <div class="head"><h1 tabindex="-1">Code</h1><canvas class="scene" data-anim="code"></canvas></div>
+      <div class="boards"><section aria-labelledby="made-title"><h2 id="made-title">Made so far</h2><ul id="code-made"></ul></section><section aria-labelledby="next-title"><h2 id="next-title">Coming up</h2><ul id="code-next"></ul></section></div>
+    </div>
+  </section>
+
   <section class="view room rose" id="view-linktree" hidden>
     <div class="wrap">
       <div class="head"><h1 tabindex="-1">Linktree</h1><button id="husky" type="button" aria-label="Make the husky howl"><canvas class="scene" data-anim="husky"></canvas></button></div>
@@ -151,6 +175,17 @@
   <div id="game-panel" role="dialog" aria-labelledby="game-title" hidden>
     <h2 id="game-title"></h2><p id="game-line"></p><p id="game-score"></p>
     <div><button id="game-again" class="btn" type="button">Play again</button><button id="game-hall" class="btn ghost" type="button">Back to the hall</button></div>
+  </div>
+</section>
+
+<section id="arcade" tabindex="-1" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <button id="arcade-exit" class="btn ghost" type="button">Stop playing</button>
+  <div id="arcade-stick" class="stick" aria-hidden="true"><i></i></div>
+  <div id="arcade-pads"></div>
+  <div id="arcade-panel" class="panel-box" role="dialog" aria-labelledby="arcade-title" hidden>
+    <h2 id="arcade-title"></h2><p id="arcade-line"></p><p id="arcade-score"></p>
+    <div><button id="arcade-go" class="btn" type="button">Start</button><button id="arcade-back" class="btn ghost" type="button">Back to the room</button></div>
   </div>
 </section>
 
@@ -188,5 +223,9 @@
 <script src="js/levels.js"></script>
 <script src="js/game.js"></script>
 <script src="js/room.js"></script>
+<script src="js/places.js"></script>
+<script src="js/arcade.js"></script>
+<script src="js/games.js"></script>
+<script src="js/racer.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// v1.0.0  Extra background tracks, all written for this site: Aurora's lullaby and one per game level.
+// v1.1.0  Extra background tracks, all written for this site: Aurora's lullaby, one per game level, the garage radio and the night drive.
 // Each has two layers. b is one beat in seconds; k holds the instruments from audio.js.
 (() => {
   const HG = globalThis.HG;
@@ -36,6 +36,13 @@
     about: { bpm: 72, per: 4, bars: 12, wash: .5, chords: [[53, 57, 60, 64, 67], [50, 57, 60, 65, 69], [46, 58, 62, 65, 69], [48, 58, 60, 64, 67]],
       base(k, c, o, b) { each(12, 4, b, (i, t) => { const ch = this.chords[i % 4]; k.pad(c, o, ch.slice(1), t, b * 5, .013, 800); ch.forEach((n, j) => k.keys(c, o, n, t + j * .06, b * 3.4, .055)); k.bass(c, o, ch[0] - 12, t, b * 3, .16); [1, 3].forEach(s => k.noise(c, o, { type: "lowpass", t: t + s * b, d: .07, f: 1500, g: .07 })); }); k.dust(c, o, 48 * b); },
       lead(k, c, o, b) { play(this.chords, 12, ["..4...3.", "4.3...2.", "..3.4...", "3......."], b, 4, (n, t) => k.keys(c, o, n + 12, t, b * 2, .08)); } },
+    // The garage radio: slow, dusty and low.
+    garage: { bpm: 76, per: 4, bars: 16, wash: .32, chords: [[50, 57, 60, 65, 69], [46, 57, 62, 65, 69], [43, 58, 62, 65, 70], [45, 55, 61, 64, 67]],
+      base(k, c, o, b) { drums(k, c, o, 16, b, "x...xx..", "..x...x.", "xxxxxxxx", .85); each(16, 4, b, (i, t) => { const ch = this.chords[i % 4]; ch.slice(1).forEach((n, j) => k.keys(c, o, n, t + j * .03, b * 3, .045)); [0, 1.5, 3].forEach(s => k.bass(c, o, ch[0] - 12, t + s * b, b * 1.2, .24)); }); k.dust(c, o, 64 * b); },
+      lead(k, c, o, b) { play(this.chords, 16, ["..3.4...", "4..3.2..", "..2.3.4+.", "4...3..."], b, 4, (n, t) => k.keys(c, o, n + 12, t, b * 1.6, .07)); } },
+    race: { bpm: 122, per: 4, bars: 16, wash: .24, chords: [[45, 57, 60, 64, 69], [41, 57, 60, 65, 69], [48, 55, 60, 64, 67], [40, 56, 59, 64, 68]],
+      base(k, c, o, b) { drums(k, c, o, 16, b, "x.x.x.x.", "..x...x.", ".xxx.xxx", .95); play(this.chords, 16, ["0000+0000+"], b, 4, (n, t) => k.saw(c, o, n - 12, t, b * .42, .09, 620)); each(16, 4, b, (i, t) => k.pad(c, o, this.chords[i % 4].slice(1), t, b * 4.6, .017, 1500)); },
+      lead(k, c, o, b) { play(this.chords, 16, ["4.4.3.4.", "2.3.4...", "4+.4.3.2.", "3...4..."], b, 4, (n, t) => { k.saw(c, o, n + 12, t, b * 1.1, .05, 2600); k.saw(c, o, n + 12, t + b * .75, b * .7, .018, 1800); }); } },
     // The bells come in as she climbs.
     linktree: { bpm: 80, per: 4, tune: .9, bars: 16, wash: .6, chords: [[49, 56, 61, 65, 68], [46, 58, 61, 65, 70], [54, 58, 61, 66, 70], [51, 56, 61, 63, 68]],
       base(k, c, o, b) { each(16, 4, b, (i, t) => { const ch = this.chords[i % 4]; k.pad(c, o, ch.slice(1), t, b * 5, .017, 900); k.tone(c, o, { f: k.hz(ch[0] - 12), t, d: b * 4, a: .3, g: .12 }); }); play(this.chords, 16, ["0.2.3.2."], b, 4, (n, t) => k.pluck(c, o, n, t, .07)); k.wind(c, o, 64 * b, .035); },
