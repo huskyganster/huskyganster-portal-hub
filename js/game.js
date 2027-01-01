@@ -1,4 +1,5 @@
-// v2.1.0  Play with Aurora: a side-scrolling hall of level doors, and the rules of js/levels.js.
+// v2.2.0  Play with Aurora: a side-scrolling hall with a door to every room's game, a second hall (Adventure)
+// with the platform levels, and the rules of js/levels.js.
 // Units are game pixels; a tile is 16. All art besides Aurora's sheet is drawn here in code.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s);
@@ -14,6 +15,14 @@
   let saved = {}; try { saved = JSON.parse(localStorage.getItem("hg-game")) ?? {}; } catch {}
   if (typeof saved !== "object") saved = {};
 
+  let wing = "games"; // which hall: "games" or "adventure"
+  const level = l => ({ id: l.id, name: l.name, icon: l.icon, wood: l.wood, track: l.track ?? l.id, done: !!saved[l.id], sub: saved[l.id] ? `${saved[l.id].hearts} of ${l.hearts.length} hearts` : "not cleared yet", enter: () => go(l) });
+  function doorsOf() {
+    if (wing === "adventure") return LEVELS.map(level);
+    const games = HG.arcade?.games ?? {}, obby = ALL.find(l => l.id === "obby");
+    const list = ["music", "gaming", "tiktok", "obby", "discord", "about", "linktree", "bedroom", "race"].flatMap(id => id === "obby" ? [{ ...level(obby), sub: saved.obby ? level(obby).sub : "Roblox" }] : games[id] ? [{ id, name: games[id].title, icon: games[id].icon, wood: HG.nav.wood(games[id].room), track: games[id].track, done: !!HG.arcade.best(id), sub: HG.arcade.best(id)?.split(/, (?=.* points)|\.$/)[0] ?? HG.nav.name(games[id].room), enter: () => visit(id) }] : []);
+    return [...list, { id: "adventure", name: "Adventure", icon: "wrench", wood: ["#8d5450", "#6b3a40"], track: null, done: LEVELS.every(l => saved[l.id]), sub: `${LEVELS.filter(l => saved[l.id]).length} of ${LEVELS.length} levels cleared`, enter: () => hall("adventure") }];
+  }
   let solo = null; // the level opened straight from a room, without the hall
   let active = false, stage = null, me, trail, bits, time, clock, lives, shake, words, lock = false, raf = 0, last = 0, spare = 0, opener = null;
   const keys = { left: false, right: false, down: false, jump: false }, tap = { jump: 0, up: 0 };
@@ -22,8 +31,8 @@
     const box = ([x, y, w, h]) => ({ x: x * T, y: at(y + h), w: w * T, h: h * T });
     const s = { level, solids: [], planks: [], movers: [], spikes: [], foes: [], saves: [], hearts: [], pups: [], doors: [] };
     if (!level) { // the hall
-      s.width = Math.max(26, 12 + LEVELS.length * 7) * T; s.start = 3 * T; s.solids.push({ x: -T * 14, y: GROUND, w: s.width + T * 18, h: 400 });
-      s.doors = LEVELS.map((l, i) => ({ level: l, x: (12 + i * 7) * T }));
+      const list = doorsOf(); s.width = Math.max(26, 12 + list.length * 7) * T; s.start = 3 * T; s.solids.push({ x: -T * 14, y: GROUND, w: s.width + T * 18, h: 400 });
+      s.doors = list.map((d, i) => ({ ...d, x: (12 + i * 7) * T }));
       return s;
     }
     s.width = level.width * T; s.start = level.start * T; s.goal = { x: level.goal[0] * T, y: at(level.goal[1]) };
@@ -43,18 +52,27 @@
     return s;
   }
   function spawn(x, y = GROUND) { me = { x, y: y - 34, w: 14, h: 34, vx: 0, vy: 0, face: 1, on: null, air: 0, safe: 1.5, drop: 0, duck: false, run: 0, land: 0 }; trail = []; }
-  function load(level) {
-    const left = stage?.level; stage = build(level); bits = []; time = 0; clock = clock || 0; lives = 3; shake = 0; words = null; panel.hidden = true; stage.from = { x: stage.start, y: GROUND }; stage.over = false;
-    if (!level && left) stage.start = stage.doors.find(d => d.level.id === left.id).x - 7; // step back out of the same door
+  function load(level, from) { // from: the door she steps back out of
+    from ??= stage?.level?.id; stage = build(level); bits = []; time = 0; clock = clock || 0; lives = 3; shake = 0; words = null; panel.hidden = true; stage.from = { x: stage.start, y: GROUND }; stage.over = false;
+    const left = !level && stage.doors.find(d => d.id === from); if (left) stage.start = left.x - 7;
     spawn(stage.start); camTo = true; HG.audio.scene(level?.track ?? level?.id ?? null); if (level?.climb) HG.audio.mix(.15); for (const k in keys) keys[k] = false;
-    if (level) speak(level.hint + "...", 3); else speak(touch() ? "use the stick. stand at a door and push it up." : "a and d to walk, w to jump. press w at a door.", 6);
-    $("#game-hall").textContent = solo ? "Back to the room" : "Back to the hall"; $("#game-exit").textContent = level && !solo ? "Leave level" : "Stop playing"; root.setAttribute("aria-label", level ? `${level.name} level` : "Level doors");
+    if (level) speak(level.hint + "...", 3); else if (wing === "adventure") speak("the old levels... i still like these.", 4); else speak(touch() ? "use the stick. stand at a door and push it up." : "a and d to walk, w to jump. press w at a door.", 6);
+    $("#game-hall").textContent = solo ? "Back to the room" : "Back to the hall"; $("#game-exit").textContent = level && !solo ? "Leave level" : !level && wing === "adventure" ? "Back to the games" : "Stop playing"; root.setAttribute("aria-label", level ? `${level.name} level` : wing === "adventure" ? "Adventure level doors" : "Game doors");
   }
   function speak(text, sec) { words = { text, left: sec }; $("#say").textContent = `Aurora: ${text}`; }
   const got = () => stage.hearts.filter(h => h.got).length;
   function go(level) { // a level, or null for the hall
     if (lock) return; if (!level && solo) { close(); return; } lock = true;
     HG.vfx.warp(() => { lock = false; if (active) load(level); });
+  }
+
+  function hall(to, from) { // walk between the two halls
+    if (lock) return; lock = true;
+    HG.vfx.warp(() => { lock = false; if (active) { wing = to; stage = null; load(null, from); } });
+  }
+  function visit(id) { // a room's game takes over the screen, then hands it back at the same door
+    if (lock) return; lock = true;
+    HG.vfx.warp(() => { lock = false; if (!active) return; close(true); HG.arcade.open(id, () => open(null, id)); });
   }
 
   /* ---- rules ---- */
@@ -102,7 +120,7 @@
     me.vx += Math.max(-rate, Math.min(rate, want - me.vx)); if (dir) me.face = dir;
     tap.jump -= dt; tap.up -= dt; me.safe -= dt; me.drop -= dt; me.land -= dt; me.air = me.on ? 0 : me.air + dt;
     const door = stage.doors.find(d => me.on && Math.abs(me.x + 7 - d.x) < 16);
-    if (door && tap.up > 0 && !lock) { tap.up = tap.jump = 0; HG.audio.play("door"); go(door.level); return; }
+    if (door && tap.up > 0 && !lock) { tap.up = tap.jump = 0; HG.audio.play("door"); door.enter(); return; }
     // ducking shrinks her; she stays low while something is above
     const low = keys.down && !!me.on, roof = me.duck && stage.solids.some(s => hit({ ...me, y: me.y - 14, h: 34 }, s.x, s.y, s.w, s.h));
     if (low !== me.duck && !(me.duck && roof)) { me.duck = low; const h = low ? 20 : 34; me.y += me.h - h; me.h = h; }
@@ -237,12 +255,12 @@
     c.save(); const j = shake > 0 ? Math.sin(clock * 90) * shake * 10 : 0; c.translate(-Math.round((cam + j) * scale) / scale, -top); backdrop();
     const seen = (x, w = 0) => x + w > cam - 40 && x < cam + vw + 40;
     for (const d of stage.doors) {
-      const near = Math.abs(me.x + 7 - d.x) < 16, won = saved[d.level.id];
+      const near = Math.abs(me.x + 7 - d.x) < 16, won = d.done;
       box(C.rose, d.x - 24, GROUND - 62, 48, 62); box(C.rose, d.x - 18, GROUND - 70, 36, 8); box(C.rose, d.x - 10, GROUND - 74, 20, 4);
       box(near ? "#7a1a55" : C.mid, d.x - 18, GROUND - 56, 36, 56); box(near ? "#7a1a55" : C.mid, d.x - 12, GROUND - 64, 24, 8);
-      if (!near) for (let i = 0; i < 6; i++) { box(d.level.wood[i % 2], d.x - 18 + i * 6, GROUND - (i % 5 ? 63 : 55), 5.4, i % 5 ? 63 : 55); } else { c.globalAlpha = .5 + Math.sin(clock * 5) * .15; heart(d.x, GROUND - 30, 4, C.vio); heart(d.x, GROUND - 30, 2.4, C.pale); c.globalAlpha = 1; }
-      if (!near) { c.imageSmoothingEnabled = false; c.drawImage(icon(d.level.icon), d.x - 10, GROUND - 48, 20, 20); }
-      text(d.level.name, d.x, GROUND - 92, 13, C.ink); text(won ? `${won.hearts} of ${d.level.hearts.length} hearts` : "not cleared yet", d.x, GROUND - 81, 8, C.rose);
+      if (!near) for (let i = 0; i < 6; i++) { box(d.wood[i % 2], d.x - 18 + i * 6, GROUND - (i % 5 ? 63 : 55), 5.4, i % 5 ? 63 : 55); } else { c.globalAlpha = .5 + Math.sin(clock * 5) * .15; heart(d.x, GROUND - 30, 4, C.vio); heart(d.x, GROUND - 30, 2.4, C.pale); c.globalAlpha = 1; }
+      if (!near) { c.imageSmoothingEnabled = false; c.drawImage(icon(d.icon), d.x - 10, GROUND - 48, 20, 20); }
+      text(d.name, d.x, GROUND - 92, 13, C.ink); text(d.sub, d.x, GROUND - 81, 8, C.rose);
       if (won) heart(d.x, GROUND - 67, 1.2, C.red);
     }
     for (const s of stage.solids) if (seen(s.x, s.w)) bricks(s.x, s.y, s.w, s.h, s.y < GROUND ? C.vio : C.rose);
@@ -275,7 +293,7 @@
       if (heard != null) { const off = ((heard - clock) * BEAT % 2 + 3) % 2 - 1; clock += Math.max(-.3, Math.min(.3, off)) * dt; }
       advance(dt);
     }
-    if (!stage.level) { const d = stage.doors.find(d => Math.abs(me.x - d.x) < 40); if (d) HG.audio.prepare(d.level.id); } // ready before she walks in
+    if (!stage.level) { const d = stage.doors.find(d => Math.abs(me.x - d.x) < 40); if (d?.track) HG.audio.prepare(d.track); } // ready before she walks in
     render();
   }
 
@@ -308,17 +326,18 @@
   $("#game-again").addEventListener("click", () => { HG.audio.play("block"); go(stage.level); });
   $("#game-hall").addEventListener("click", () => { HG.audio.play("block"); go(null); });
   $("#game-exit").addEventListener("click", () => leave());
-  function leave() { HG.audio.play("tape"); if (stage.level) go(null); else close(); }
+  function leave() { HG.audio.play("tape"); if (stage.level) go(null); else if (wing === "adventure") hall("games", "adventure"); else close(); }
 
   /* ---- opening and closing ---- */
-  function open(id) {
-    if (HG.inGame()) return; active = true; solo = ALL.find(l => l.id === id && l.solo) ?? null; opener = HG.nav.at; root.hidden = false; root.classList.toggle("touch", matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && innerWidth < 900));
+  function open(id, from) {
+    if (HG.inGame()) return; active = true; wing = "games"; solo = ALL.find(l => l.id === id && l.solo) ?? null; opener = HG.nav.at; root.hidden = false; root.classList.toggle("touch", matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && innerWidth < 900));
     document.body.classList.add("playing"); $(".top").inert = $("#page").inert = true; HG.settingsUi.toggle(false); HG.vfx.leave();
-    clock = 0; cam = 0; spare = 0; lock = false; stage = null; fit(); load(solo); root.focus({ preventScroll: true }); HG.audio.play("portal"); HG.vfx.warp();
+    clock = 0; cam = 0; spare = 0; lock = false; stage = null; fit(); load(solo, from); root.focus({ preventScroll: true }); HG.audio.play("portal"); HG.vfx.warp();
     dispatchEvent(new CustomEvent("hg-game")); last = performance.now(); render(); raf = requestAnimationFrame(frame);
   }
-  function close() {
+  function close(swap) { // swap: a room's game is about to open
     if (!active) return; active = false; lock = false; cancelAnimationFrame(raf); letGo(); root.hidden = true; HG.audio.scene(null); document.body.classList.remove("playing"); $(".top").inert = $("#page").inert = false;
+    if (swap === true) return;
     dispatchEvent(new CustomEvent("hg-game")); ($(`#view-${HG.nav.roomOf(HG.nav.at)} [data-play="${solo?.id}"]`) ?? $(`#view-${HG.nav.roomOf(HG.nav.at)} h1`))?.focus({ preventScroll: true });
   }
   addEventListener("resize", () => { if (active) { fit(); render(); } });
@@ -326,7 +345,7 @@
   HG.game = {
     open, close, get active() { return active; },
     // For tests: read the state, hold keys and run time forward without waiting.
-    get state() { return { stage: stage?.level?.id ?? "hall", x: me.x, y: me.y, vy: me.vy, ground: !!me.on, on: me.on?.kind, lives, hearts: got(), time, over: stage.over, won: stage.over && lives > 0, duck: me.duck, pups: stage.pups.filter(p => p.got).length, words: words?.text }; },
+    get state() { return { stage: stage?.level?.id ?? "hall", wing, x: me.x, y: me.y, vy: me.vy, ground: !!me.on, on: me.on?.kind, lives, hearts: got(), time, over: stage.over, won: stage.over && lives > 0, duck: me.duck, pups: stage.pups.filter(p => p.got).length, words: words?.text }; },
     // The parts that change, copied, so a test can try a move and take it back.
     keep() { const { level, solids, planks, doors, ...rest } = stage; return structuredClone({ rest, on: me.on ? [...stage.movers, ...solids, ...planks].indexOf(me.on) : -1, me: { ...me, on: null }, time, clock, lives, spare }); },
     back(k) { const q = structuredClone(k); Object.assign(stage, q.rest); me = q.me; me.on = q.on < 0 ? null : [...stage.movers, ...stage.solids, ...stage.planks][q.on]; ({ time, clock, lives, spare } = q); lock = false; trail = []; bits = []; tap.jump = tap.up = 0; for (const n in keys) keys[n] = false; },

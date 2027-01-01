@@ -5,8 +5,8 @@ A pixel dungeon for everything Huskyganster, in wine red, midnight purple, dark 
 ## How it works
 
 1. **The portal**: a live heart-shaped portal. Press Enter portal.
-2. **The hall**: eight dungeon doors, Aurora's small one and a staircase. They open a crack when you point at them and swing open when you click.
-3. **The rooms**: YouTube, TikTok, Roblox, Discord, About me, Linktree, Aurora's room, her garage, the Code room and the 2nd floor (still under construction). YouTube is a second hall with two doors: Music (videos, remixes and playlists) and Gaming. The Back button and Escape go up one level.
+2. **The hall**: seven dungeon doors, Aurora's small one and a staircase. They open a crack when you point at them and swing open when you click.
+3. **The rooms**: YouTube, TikTok, Roblox, Discord, About me, Linktree, Aurora's room, her garage and the 2nd floor, where one door is still under construction and the other leads to the Code room. YouTube is a second hall with two doors: Music (videos, remixes and playlists) and Gaming. The Back button and Escape go up one level.
 
 **Settings** sits at the bottom of every screen: music and SFX volume, VFX (full, less, off) and Aurora on or off. Choices are kept in the visitor's browser.
 
@@ -28,7 +28,7 @@ A pixel dungeon for everything Huskyganster, in wine red, midnight purple, dark 
 
 Night drive keys: W gas, S brake, A and D steer, Space or N nitro. Escape leaves any game, and opening Settings pauses it.
 
-**Play with me**, in Aurora's menu, opens a side-scrolling mini game. Walk to a door and press W to enter a level, collect hearts and reach the portal. Keys: A and D (or arrows) to move, W or Space to jump, S to duck or drop through thin platforms, Escape to leave. Phones get a round joystick and a jump button. There are seven levels, each with its own rules and music. Best hearts and time are kept in the visitor's browser.
+**Play with me**, in Aurora's menu, opens a side-scrolling hall with a door to every game in the table above, each showing the best score. Walk to a door and press W to go in. The last door, Adventure, leads to seven platform levels: collect hearts and reach the portal. Keys: A and D (or arrows) to move, W or Space to jump, S to duck or drop through thin platforms, Escape to leave. Phones get a round joystick and a jump button. Each level has its own rules and music. Best hearts and time are kept in the visitor's browser.
 
 Ambient music plays in the background, and clicks, doors and room changes have their own sounds and effects. All audio is made in code, so there are no samples in it.
 

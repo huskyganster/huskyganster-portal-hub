@@ -1,4 +1,4 @@
-// v2.3.0  Aurora: a sleepy goth mechanic who roams, dances, eats, fixes things, answers questions and walks visitors to rooms.
+// v2.4.0  Aurora: a sleepy goth mechanic who roams, dances, eats, fixes things, answers questions and walks visitors to rooms.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s);
   const root = $("#aurora"), body = $("#aurora-body"), cv = body.firstElementChild, bubble = $("#bubble"), line = bubble.querySelector("p"), choices = bubble.querySelector(".choices");
@@ -126,10 +126,11 @@
   }
   /* ---- her jobs: the door on the 2nd floor, and now and then her own car. under: she is below it, drawn by js/places.js ---- */
   let fixing = null, under = false, lastMove = "";
-  const post = () => HG.nav.at === "upstairs" ? { el: "#upstairs-den", x: .44, y: .83, pose: "fix" } : HG.nav.at === "garage" && fixing === "hood" ? { el: "#garage-den", x: .865, y: .8, pose: "tinker" } : null;
+  const jobs = () => HG.nav.at === "upstairs" ? { el: "#upstairs-den", x: .44, y: .83, pose: "fix" } : HG.nav.at === "garage" && fixing === "hood" ? { el: "#garage-den", x: .865, y: .8, pose: "tinker" } : null;
+  const post = () => { const p = jobs(); if (!p) return null; const y = spotOf(p)[1]; return y > 0 && innerHeight - y - tall() > $(".top").getBoundingClientRect().bottom - 12 ? p : null; }; // scrolled out of view: no job there
   const spotOf = p => { const r = $(p.el).getBoundingClientRect(); return [keep(r.x + r.width * p.x), innerHeight - r.y - r.height * p.y]; };
-  function stand() { const p = post(); if (p) { const [a, b] = spotOf(p); if (Math.round(a) !== Math.round(x) || Math.round(b) !== Math.round(y)) place(a, b); } }
-  function work() { mode = "work"; facing = 1; stand(); set(post().pose); }
+  function stand() { const p = post(); if (!p) { place(keep(x), floor()); free(600); } else { const [a, b] = spotOf(p); if (Math.round(a) !== Math.round(x) || Math.round(b) !== Math.round(y)) place(a, b); } }
+  function work() { mode = "work"; facing = 1; stand(); if (mode === "work") set(post().pose); }
   function slide(yes) { under = yes; vanish(yes); under = yes; if (yes) { mode = "under"; halt(); clearTimeout(next); } dispatchEvent(new CustomEvent("hg-sleep")); }
   function crawl() { const r = $("#garage-den").getBoundingClientRect(); fixing = null; slide(false); place(keep(r.x + r.width * .5), Math.max(floor(), innerHeight - r.y - r.height * .9)); mode = "talk"; set("idle"); }
   function drive() { // someone tapped the car
@@ -163,7 +164,7 @@
   }
   for (const t of ["pointermove", "pointerdown", "keydown", "scroll"]) addEventListener(t, () => { busyAt = performance.now(); }, { passive: true, capture: true });
   let settle = 0;
-  addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => { if (mode === "free" && !trip && covers(x)) free(200); }, 500); }, { passive: true });
+  addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => { if (mode === "free" && !trip && (covers(x) || post())) free(200); }, 500); }, { passive: true });
 
   function menu(text) {
     if (mode === "tour" || mode === "eat" || mode === "wake") return;

@@ -135,8 +135,13 @@
   <section class="view room dark" id="view-upstairs" hidden>
     <div class="wrap">
       <h1 tabindex="-1">2nd floor</h1>
-      <div class="bedframe"><div class="den" id="upstairs-den"><canvas aria-hidden="true"></canvas><div class="spots" id="upstairs-spots"></div></div></div>
-      <p class="caption" id="upstairs-caption" aria-live="polite">This door is under construction.</p>
+      <div class="landing">
+        <div>
+          <div class="bedframe"><div class="den" id="upstairs-den"><canvas aria-hidden="true"></canvas><div class="spots" id="upstairs-spots"></div></div></div>
+          <p class="caption" id="upstairs-caption" aria-live="polite">This door is under construction.</p>
+        </div>
+        <nav id="upstairs-doors" aria-label="2nd floor doors"></nav>
+      </div>
     </div>
   </section>
 

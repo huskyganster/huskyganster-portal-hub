@@ -1,4 +1,4 @@
-// v1.0.0  The cabinet behind every room's game: canvas, controls, score, pause and the panels before and after.
+// v1.1.0  The cabinet behind every room's game: canvas, controls, score, pause and the panels before and after.
 // A game is registered with HG.arcade.add(id, {...}); js/games.js and js/racer.js hold the games.
 //   title, blurb, how, touch   words: name, one line, controls on a computer, controls on a phone
 //   rooms    where its Play button shows      track    music from js/scores.js
@@ -114,24 +114,27 @@
   $("#arcade-exit").addEventListener("click", () => close());
 
   /* ---- opening and closing ---- */
-  function open(id) {
+  let back = null; // set when a game was entered from Aurora's hall of games: leads back there
+  function open(id, hall) {
     if (HG.inGame() || !(GAMES[id] || id === "obby")) return;
     if (id === "obby") { HG.audio.play("portal"); HG.game.open("obby"); return; } // the obby runs on Aurora's platform game
-    game = GAMES[id]; active = true; opener = HG.nav.at; root.hidden = false; root.classList.toggle("touch", matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && innerWidth < 900)); root.setAttribute("aria-label", game.title);
+    game = GAMES[id]; active = true; back = hall ?? null; $("#arcade-back").textContent = back ? "Back to the hall" : "Back to the room"; opener = HG.nav.at; root.hidden = false; root.classList.toggle("touch", matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && innerWidth < 900)); root.setAttribute("aria-label", game.title);
     stick.classList.toggle("on", !!game.stick); pads.className = `on${game.lanes ? " lanes" : game.pads?.length === 3 ? " drive" : ""}`; pads.innerHTML = (game.pads ?? []).map(([k, label, tall]) => `<button type="button" tabindex="-1" data-key="${k}"${tall ? ` class="tall"` : ""}>${label}</button>`).join("");
-    document.body.classList.add("playing"); $(".top").inert = $("#page").inert = true; HG.settingsUi.toggle(false); HG.vfx.leave(); HG.audio.play("portal"); HG.vfx.warp(); HG.audio.scene(game.track ?? null);
+    document.body.classList.add("playing"); $(".top").inert = $("#page").inert = true; HG.settingsUi.toggle(false); if (!back) { HG.vfx.leave(); HG.audio.play("portal"); HG.vfx.warp(); } HG.audio.scene(game.track ?? null);
     ready(); dispatchEvent(new CustomEvent("hg-game")); last = performance.now(); render(); raf = requestAnimationFrame(frame);
   }
   function close() {
     if (!active) return; game.stop?.(g); active = false; phase = "off"; cancelAnimationFrame(raf); letGo(); root.hidden = true; HG.audio.play("tape"); HG.audio.scene(null); document.body.classList.remove("playing"); $(".top").inert = $("#page").inert = false;
-    dispatchEvent(new CustomEvent("hg-game")); marks(); ($(`#view-${HG.nav.roomOf(HG.nav.at)} [data-play="${game.id}"]`) ?? $(`#view-${HG.nav.roomOf(HG.nav.at)} h1`))?.focus({ preventScroll: true });
+    dispatchEvent(new CustomEvent("hg-game")); marks(); const hall = back; back = null; if (hall && HG.nav.at === opener) { hall(); return; }
+    ($(`#view-${HG.nav.roomOf(HG.nav.at)} [data-play="${game.id}"]`) ?? $(`#view-${HG.nav.roomOf(HG.nav.at)} h1`))?.focus({ preventScroll: true });
   }
   addEventListener("resize", () => { if (active) { fit(); render(); } });
   addEventListener("hg-view", () => { if (active && HG.nav.at !== opener) close(); }); // the browser's Back button ends the game
   document.addEventListener("visibilitychange", () => { if (active && document.hidden) letGo(); });
 
   /* ---- a cabinet with a Play button in each game's room ---- */
-  const marks = () => document.querySelectorAll("[data-best]").forEach(el => { const id = el.dataset.best, b = saved[id]; el.textContent = b ? (GAMES[id].best?.(b) ?? `Best: ${Math.floor(b.score).toLocaleString("en-US")} ${GAMES[id].unit ?? "points"}.`) : ""; });
+  const marks = () => document.querySelectorAll("[data-best]").forEach(el => { const id = el.dataset.best, b = saved[id]; el.textContent = b ? best(id) : ""; });
+  const best = id => { const b = saved[id]; return b ? GAMES[id].best?.(b) ?? `Best: ${Math.floor(b.score).toLocaleString("en-US")} ${GAMES[id].unit ?? "points"}.` : null; };
   function cabinet(id, room, { title, blurb, icon }) {
     const wrap = $(`#view-${room} .wrap`), el = document.createElement("div"); el.className = "cabinet";
     el.innerHTML = `<canvas width="10" height="10" aria-hidden="true"></canvas><div><h2>${title}</h2><p>${blurb}</p><small${GAMES[id] ? ` data-best="${id}"` : ""}></small></div><button class="btn" type="button" data-play="${id}" aria-label="Play ${title}">Play</button>`;
@@ -140,7 +143,7 @@
   }
   function add(id, spec) { GAMES[id] = { ...spec, id }; cabinet(id, spec.room, spec); marks(); }
   HG.arcade = {
-    add, cabinet, open, close, start, press, release, advance, art, tap(x, y) { g.taps.push({ x, y }); }, get active() { return active; }, get id() { return active ? game.id : null; }, get g() { return g; }, get games() { return GAMES; },
+    add, cabinet, best, open, close, start, press, release, advance, art, tap(x, y) { g.taps.push({ x, y }); }, get active() { return active; }, get id() { return active ? game.id : null; }, get g() { return g; }, get games() { return GAMES; },
     get state() { return { id: game?.id, phase, score: g?.score, lives: g?.lives, time: g?.time, won: g?.won, title: $("#arcade-title").textContent, line: $("#arcade-line").textContent, result: $("#arcade-score").textContent }; }, draw: render
   };
 })();
