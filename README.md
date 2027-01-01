@@ -57,7 +57,7 @@ Then open http://localhost:4173. There is nothing to install besides Node.js.
 | Aurora: look, lines, food, questions | `js/aurora.js` |
 | Mini game: levels, rules, art | `js/game.js`; the levels are in `js/levels.js`. Run `npm test` after changing one: it plays them all and checks that every heart can be reached |
 | Aurora's room | `js/room.js` |
-| Garage and 2nd floor | `js/places.js` |
+| Garage, and the props on the 2nd floor | `js/places.js`; the unfinished door is the `works` kind in `js/anims.js` |
 | Code room lists | `code` in `data/site.js`: `made` and `next`, both empty for now |
 | Room games | `js/games.js`; the shared controls, score and panels are in `js/arcade.js` |
 | Traffic racer | `js/racer.js` |

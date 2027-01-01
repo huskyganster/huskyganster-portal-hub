@@ -1,4 +1,4 @@
-// v3.4.0  Portal -> hall of doors -> rooms. Builds each view from data/ and wires up sound and effects.
+// v3.5.0  Portal -> hall of doors -> rooms. Builds each view from data/ and wires up sound and effects.
 (() => {
   const HG = globalThis.HG, site = globalThis.HG_SITE, { videos, games = [] } = globalThis.HG_VIDEOS;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -22,7 +22,7 @@
     bedroom:  { name: "Aurora's room", sign: "Aurora", parent: "doors", icon: "wrench", scene: "snow", wood: ["#8d5450", "#6b3a40"], fx: "petals", small: true },
     garage:   { name: "Garage",   parent: "doors",   icon: "car",  scene: "garage", wood: DARK,   fx: "shock", kind: "roll" },
     code:     { name: "Code",     parent: "upstairs", icon: "code", scene: "code",   wood: PURPLE, fx: "glitch" },
-    upstairs: { name: "2nd floor", parent: "doors",  icon: "stairs", scene: "snow", wood: DARK,   fx: "embers", kind: "stairs" },
+    upstairs: { name: "2nd floor", parent: "doors",  icon: "stairs", scene: "snow", wood: DARK,   fx: "embers", kind: "stairs", hall: "#upstairs-doors" },
     music:    { name: "Music",    parent: "youtube", icon: "disc", scene: "vinyl",  wood: PURPLE, fx: "petals" },
     gaming:   { name: "Gaming",   parent: "youtube", icon: "pad",  scene: "gate",   wood: PLUM,   fx: "glitch" }
   };
@@ -83,11 +83,14 @@
   $("#playlist-grid").innerHTML = site.playlists.map(p => { const v = Object.values(songs.get(p.song)?.made ?? {}).sort(most)[0]; return `<li><a class="vid" href="https://www.youtube.com/playlist?list=${esc(p.id)}" target="_blank" rel="noopener">${v ? thumb(v.id) : ""}<b>${esc(p.song)}</b><small>${esc(p.artist)}</small></a></li>`; }).join("");
   const doorTag = ([id, r]) => `<a class="door${r.small ? " small" : ""}${r.kind ? ` ${r.kind}` : ""}" href="#${id}" data-door="${id}"${r.sign ? ` aria-label="${r.name}"` : ""}><canvas aria-hidden="true"></canvas><b>${r.sign ?? r.name}</b></a>`;
   for (const [hall, box] of [["doors", "#door-list"], ["youtube", "#youtube-doors"], ["upstairs", "#upstairs-doors"]]) $(box).innerHTML = Object.entries(ROOMS).filter(([, r]) => r.parent === hall).map(doorTag).join("");
+  // Beside the Code door: one that isn't finished, with the tools lying around it.
+  const prop = (id, name) => `<button type="button" class="prop" data-site="${id}" aria-label="${name}"><canvas aria-hidden="true"></canvas></button>`;
+  $("#upstairs-doors").insertAdjacentHTML("beforeend", `<div id="works"><button type="button" class="door" data-site="door"><canvas aria-hidden="true"></canvas><b>Under construction</b></button>${prop("planks", "Loose planks")}${prop("lantern", "Lantern")}${prop("box", "Toolbox")}</div>`);
   $("#more").innerHTML = Object.entries(ROOMS).filter(([, r]) => !r.hall).map(([id, r]) => `<a href="#${id}" data-go="${id}">${iconTag(r.icon)}${r.name}</a>`).join("");
   $$("[data-icon]").forEach(cv => HG.anims.pixel(cv.getContext("2d"), ICONS[cv.dataset.icon] ?? ICONS.play, { X: "#d9a191", o: "#c23a63" }, 0, 0, 1));
   document.documentElement.style.setProperty("--bricks", `url(${HG.anims.bricks()})`);
   $$("[data-anim]").forEach(cv => { cv.setAttribute("aria-hidden", "true"); HG.anims.mount(cv, cv.dataset.anim); });
-  $$(".door").forEach(a => { const r = ROOMS[a.dataset.door]; HG.anims.mount(a.firstChild, r.scene, r.wood, ICONS[r.icon], r.kind); });
+  $$(".door").forEach(a => { const r = ROOMS[a.dataset.door] ?? { scene: "snow", wood: DARK, icon: "wrench", kind: "works" }; HG.anims.mount(a.firstChild, r.scene, r.wood, ICONS[r.icon], r.kind); });
 
   /* ---- Roblox, Discord, About me ---- */
   const rbx = globalThis.HG_ROBLOX;
@@ -248,7 +251,7 @@
   document.addEventListener("pointerover", e => {
     if (e.pointerType !== "mouse") return;
     const b = e.target.closest("button, a"); if (!b || b.contains(e.relatedTarget) || b.id === "aurora-body") return;
-    HG.audio.play(b.dataset.door ? "peek" : "tick", true);
+    HG.audio.play(b.dataset.door || b.dataset.site === "door" ? "peek" : "tick", true);
   });
   // Doors open a crack while you point at them.
   for (const a of $$(".door")) {

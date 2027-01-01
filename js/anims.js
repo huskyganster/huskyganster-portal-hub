@@ -1,4 +1,4 @@
-// v3.2.0  Pixel scenes on 96x60 canvases, and the doors that open onto them: wooden, roll-up and stairs.
+// v3.3.0  Pixel scenes on 96x60 canvases, and the doors that open onto them: wooden, roll-up, stairs and a half-built one.
 (() => {
   const HG = globalThis.HG;
   const W = 96, H = 60;
@@ -106,7 +106,7 @@
       const a = y < 30 ? Math.floor((Math.atan2(30 - y, x - 31.5) / Math.PI) * 9) : Math.floor(y / 8) + (x < 32 ? 20 : 40), edge = y >= 30 ? y % 8 === 7 : Math.hypot(x - 31.5, 30 - y) > 22 || (Math.atan2(30 - y, x - 31.5) / Math.PI * 9 % 1) < .12;
       const k = rnd(a, 3) * .5 + rnd(x, y) * .22; c.fillStyle = edge ? "#6b3a40" : k > .5 ? "#e0ab9b" : k > .28 ? "#cb9084" : "#b0736d"; c.fillRect(x, y, 1, 1);
     } });
-    if (kind === "stairs") return { kind, stone };
+    if (kind === "stairs" || kind === "works") return { kind, stone };
     if (kind === "roll") return { kind, stone, scene: sheet(W, H, () => {}), leaves: sheet(32, 78, c => { for (let y = 0; y < 78; y++) { const s = y % 6; box(c, s === 0 ? "#2b1c3d" : s === 1 ? "#8b7396" : s < 4 ? "#6a5478" : "#54406a", 0, y, 32, 1); } map(c, icon, { X: C.mid, o: C.mid }, 7, 27, 2); map(c, icon, { X: C.rose, o: C.red }, 6, 26, 2); for (let x = -8; x < 32; x += 8) for (let j = 0; j < 5; j++) box(c, C.rose, x + j, 70 + j, 4, 1); box(c, C.mid, 0, 69, 32, 1); box(c, C.mid, 0, 75, 32, 3); box(c, C.rose, 12, 76, 8, 1); }) };
     const leaves = sheet(32, 78, c => { for (let y = 0; y < 78; y++) for (let x = 0; x < 32; x++) {
       if (Math.abs(x - 15.5) > reach(y + 14, 16)) continue;
@@ -129,10 +129,21 @@
     for (let i = 0; i < 9; i++) { const y = 84 - i * 5, w = 32 - i * 1.6, k = i / 9; box(c, ["#6b3a40", "#7a4548", "#8d5450"][Math.min(2, Math.floor(k * 3))], 32 - w / 2, y, w, 8); box(c, i > 5 ? C.pale : C.rose, 32 - w / 2, y, w, 1); box(c, C.mid, 32 - w / 2, y + 5, w, 1); }
     const up = Math.floor(t * 3) % 3; for (let i = 0; i < 3; i++) { c.globalAlpha = i === up ? 1 : .35; box(c, C.pale, 31, 60 - i * 8, 2, 1); box(c, C.pale, 30, 61 - i * 8, 4, 1); box(c, C.pale, 29, 62 - i * 8, 2, 1); box(c, C.pale, 33, 62 - i * 8, 2, 1); } c.globalAlpha = 1;
   }
+  // Still being built: loose planks with a gap to peek through, and caution tape. It only ever gives a little.
+  function drawWorks(c, t, open, shake, stone) {
+    const clip = () => { c.beginPath(); for (let y = 14; y < DH; y++) { const w = reach(y, 16); if (w > 0) c.rect(32 - w, y, w * 2, 1); } c.clip(); }, sh = shake < .7 ? Math.round(Math.sin(shake * 46) * (1 - shake / .7) * 2) : 0;
+    c.save(); clip(); box(c, "#0c0518", 16, 14, 32, 78); c.globalAlpha = .28 + Math.sin(t * 1.1) * .08 + open * .5; for (const r of [15, 11, 7]) disc(c, r === 7 ? C.rose : C.vio, 33, 50, r); c.globalAlpha = 1; // a light behind it
+    const give = Math.round(open * 5); // pointing at it nudges the planks apart
+    for (const [x, top, d] of [[17, 31, -1], [24, 18, -1], [36, 21, 1], [43, 34, 1]]) { const a = x + sh + d * Math.min(give, 2); box(c, C.mid, a - 1, top, 8, DH - top); box(c, "#7a4548", a, top, 6, DH - top); box(c, "#8d5450", a, top, 2, DH - top); box(c, "#a86a62", a, top, 6, 1); box(c, C.mid, a + 3, top + 14, 1, 9); box(c, C.pale, a + 2, top + 5, 2, 2); box(c, C.pale, a + 2, DH - 9, 2, 2); }
+    box(c, "#3b2a4d", 16 + sh, 43, 32, 4); box(c, "#a87a86", 16 + sh, 43, 32, 1); box(c, "#3b2a4d", 16 + sh, 78, 23, 4); box(c, "#a87a86", 16 + sh, 78, 23, 1); c.restore(); // the lower band is still short
+    c.drawImage(stone, 0, 0);
+    for (const [y0, y1] of [[38, 55], [74, 61]]) for (let x = 8; x < 56; x++) { const k = (x - 8) / 47, y = Math.round(y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 3); box(c, C.mid, x, y + 5, 1, 1); box(c, Math.floor((x + y) / 4) % 2 ? C.red : C.pale, x, y, 1, 5); }
+  }
   function drawDoor(v, t) {
     const { c, art, open } = v; c.clearRect(0, 0, DW, DH);
     if (art.kind === "stairs") { flame(c, 4, 42, t); flame(c, DW - 5, 42, t + 3); drawStairs(c, t, open); c.drawImage(art.stone, 0, 0); return; }
     flame(c, 3 + 1, 42, t); flame(c, DW - 5, 42, t + 3);
+    if (art.kind === "works") { drawWorks(c, t, open, v.shook == null || HG.calm ? 9 : t - v.shook, art.stone); return; }
     if (open > .01) {
       ANIMS[v.id].draw(art.scene.getContext("2d"), t);
       for (let y = 14; y < DH; y++) { const w = reach(y, 16); if (w > 0) c.drawImage(art.scene, 48 - w, (y - 14) / 78 * 59, w * 2, 1, 32 - w, y, w * 2, 1); }
@@ -153,6 +164,7 @@
   }
   // Swings a door towards 0 (shut) or 1 (open).
   function swing(cv, goal, from) { const v = live.get(cv); v.goal = goal; if (from != null) v.open = from; if (HG.calm) { v.open = goal; paint(v); } }
+  function rattle(cv) { live.get(cv).shook = time; }
   function tick(now) {
     const dt = Math.min((now - last) / 1000, .1); time += dt * HG.speed; last = now;
     for (const v of live.values()) if (v.on) { v.open += (v.goal - v.open) * Math.min(1, dt * 7); paint(v); }
@@ -166,5 +178,5 @@
       if (!mortar && (y % 8 === 0 || rnd(x, y) > .93)) { c.fillStyle = "rgba(217,161,145,.09)"; c.fillRect(x, y, 1, 1); }
     } }).toDataURL();
   }
-  HG.anims = { box, mount, swing, bricks, pixel: map, poly, disc };
+  HG.anims = { box, mount, swing, rattle, bricks, pixel: map, poly, disc };
 })();

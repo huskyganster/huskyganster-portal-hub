@@ -1,4 +1,4 @@
-// v2.4.0  Aurora: a sleepy goth mechanic who roams, dances, eats, fixes things, answers questions and walks visitors to rooms.
+// v2.5.0  Aurora: a sleepy goth mechanic who roams, dances, eats, fixes things, answers questions and walks visitors to rooms.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s);
   const root = $("#aurora"), body = $("#aurora-body"), cv = body.firstElementChild, bubble = $("#bubble"), line = bubble.querySelector("p"), choices = bubble.querySelector(".choices");
@@ -34,7 +34,10 @@
     const [list, fps] = POSES[pose], f = list[Math.floor((time - since) * fps) % list.length];
     return facing < 0 && (pose === "walk" || pose === "run") ? f + 8 : f;
   }
-  function draw() {
+  function draw() { // her fixing pose is drawn facing right; mirrored when the door is on her left
+    const flip = pose === "fix" && facing < 0; out.save(); if (flip) { out.translate(W, 0); out.scale(-1, 1); } sketch(); out.restore();
+  }
+  function sketch() {
     const wear = cosy() && !pajamas.failed ? pajamas : sheet;
     if (!wear.naturalWidth) { out.clearRect(0, 0, W, H); return; }
     const f = pickFrame(), t = time - since;
@@ -126,11 +129,11 @@
   }
   /* ---- her jobs: the door on the 2nd floor, and now and then her own car. under: she is below it, drawn by js/places.js ---- */
   let fixing = null, under = false, lastMove = "";
-  const jobs = () => HG.nav.at === "upstairs" ? { el: "#upstairs-den", x: .44, y: .83, pose: "fix" } : HG.nav.at === "garage" && fixing === "hood" ? { el: "#garage-den", x: .865, y: .8, pose: "tinker" } : null;
+  const jobs = () => HG.nav.at === "upstairs" ? { el: "#works canvas", ...(innerHeight <= 500 && innerWidth > 520 ? { x: 1.25, y: 1 } : innerWidth > 1000 ? { x: 1.03, y: 1.01 } : { x: .96, y: 1.12 }), pose: "fix", face: -1 } : HG.nav.at === "garage" && fixing === "hood" ? { el: "#garage-den", x: .865, y: .8, pose: "tinker" } : null;
   const post = () => { const p = jobs(); if (!p) return null; const y = spotOf(p)[1]; return y > 0 && innerHeight - y - tall() > $(".top").getBoundingClientRect().bottom - 12 ? p : null; }; // scrolled out of view: no job there
   const spotOf = p => { const r = $(p.el).getBoundingClientRect(); return [keep(r.x + r.width * p.x), innerHeight - r.y - r.height * p.y]; };
   function stand() { const p = post(); if (!p) { place(keep(x), floor()); free(600); } else { const [a, b] = spotOf(p); if (Math.round(a) !== Math.round(x) || Math.round(b) !== Math.round(y)) place(a, b); } }
-  function work() { mode = "work"; facing = 1; stand(); if (mode === "work") set(post().pose); }
+  function work() { mode = "work"; facing = jobs()?.face ?? 1; stand(); if (mode === "work") set(post().pose); }
   function slide(yes) { under = yes; vanish(yes); under = yes; if (yes) { mode = "under"; halt(); clearTimeout(next); } dispatchEvent(new CustomEvent("hg-sleep")); }
   function crawl() { const r = $("#garage-den").getBoundingClientRect(); fixing = null; slide(false); place(keep(r.x + r.width * .5), Math.max(floor(), innerHeight - r.y - r.height * .9)); mode = "talk"; set("idle"); }
   function drive() { // someone tapped the car

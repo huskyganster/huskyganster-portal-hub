@@ -1,4 +1,4 @@
-// v1.0.0  Two rooms you can poke around in: Aurora's garage with her car, and the landing on the 2nd floor.
+// v1.1.0  Things to poke at: Aurora's garage with her car, and the unfinished door on the 2nd floor.
 (() => {
   const HG = globalThis.HG, $ = s => document.querySelector(s), { box: rect, pixel, poly, disc } = HG.anims;
   const S = 4, W = 192, H = 120; // art pixels, and how big each one is
@@ -103,49 +103,31 @@
   // Tool sounds while she works, for as long as she is really at it.
   if (!HG.calm) setInterval(() => { const s = HG.aurora.state, at = HG.nav.at; if (document.hidden || HG.inGame() || !(HG.aurora.under || s.mode === "work") || (at !== "garage" && at !== "upstairs")) return; if (++lost % 2) HG.audio.play("clank", true, .85 + Math.random() * .4); }, 1300);
 
-  /* ---- the landing on the 2nd floor ---- */
-  const SITE = [
-    { id: "door", name: "Half-built door", at: [51, 14, 34, 68], sfx: "rattle" },
-    { id: "lantern", name: "Lantern", at: [86, 50, 12, 30], sfx: "chime", say: "it's a little dark up here. the lantern helps.", note: "The lantern flickers." },
-    { id: "box", name: "Toolbox", at: [20, 82, 16, 16], sfx: "drawer", say: "i carried that up two flights. i needed a nap after.", note: "Hinges, screws and a half-eaten slice of pizza." },
-    { id: "planks", name: "Loose planks", at: [2, 34, 15, 50], sfx: "block", say: "those are for the door. or a shelf. i haven't decided.", note: "Planks, waiting to become a door." }
-  ];
+  /* ---- the 2nd floor: what lies around the unfinished door. The door itself is in js/anims.js ---- */
+  const SITE = {
+    door: { sfx: "rattle", note: "It rattles, but it stays shut. This door is under construction." },
+    lantern: { w: 20, h: 27, sfx: "chime", say: "it's a little dark up here. the lantern helps.", note: "The lantern flickers.",
+      draw(b, t, ago, c) { const f = 1 + Math.sin(t * 9) * .08 + (ago < 1.5 ? Math.sin(ago * 30) * .25 : 0); for (const [r, a] of [[10, .12], [7, .2]]) { c.globalAlpha = a; disc(c, "#f0b06a", 10, 16, Math.max(1, Math.round(r * f))); } c.globalAlpha = 1; b(C.steel, 7, 2, 6, 1); b(C.steel, 6, 3, 1, 4); b(C.steel, 13, 3, 1, 4); b(C.steel, 5, 7, 10, 2); b("#f0b06a", 6, 9, 8, 14); b(C.ink, 9, 15 - Math.round(f * 2), 3, 7); b(C.steel, 5, 9, 1, 14); b(C.steel, 14, 9, 1, 14); b(C.steel, 4, 23, 12, 4); b(C.lit, 4, 23, 12, 1); } },
+    box: { w: 30, h: 21, sfx: "drawer", say: "i carried that up two flights. i needed a nap after.", note: "Hinges, screws and a half-eaten slice of pizza.",
+      draw(b, t, ago) { const up = ago < 1.2 ? Math.round(Math.sin(ago / 1.2 * Math.PI) * 3) : 0; b(C.lit, 10, 3 - up, 10, 2); b(C.lit, 9, 3 - up, 1, 4); b(C.lit, 20, 3 - up, 1, 4); if (up) { b(C.mid, 2, 7 - up, 26, up + 1); b(C.rose, 8, 7 - up, 4, 2); b("#f0c06a", 16, 7 - up, 5, 2); } b(C.deep, 0, 7, 30, 14); b(C.body, 1, 8, 28, 12); b(C.red, 1, 7 - up, 28, 2); b(C.deep, 1, 13, 28, 1); b(C.rose, 13, 12, 4, 4); } },
+    planks: { w: 21, h: 62, sfx: "block", say: "those are for the door. or a shelf. i haven't decided.", note: "Planks, waiting to become a door.",
+      draw(b, t, ago, c) { const k = ago < .6 ? Math.round(Math.sin(ago * 40) * (1 - ago / .6)) : 0; for (const [x, y] of [[0, 0], [6, 8], [12, 15]]) { poly(c, "#7a4548", [[x + 4 + k, y], [x + 9 + k, y], [x + 5, 62], [x, 62]]); poly(c, "#a86a62", [[x + 4 + k, y], [x + 6 + k, y], [x + 2, 62], [x, 62]]); b(C.pale, x + 6 + k, y + 4); } } }
+  };
   const WOBBLY = ["careful... it's still wobbly.", "it doesn't open yet. i checked. twice.", "um... what's behind it? i can't say. it's a surprise.", "one more hinge. maybe two. ...maybe ten."];
-  let line = 0; const sign = $("#upstairs-caption"), dim = "This door is under construction.";
-  const landing = diorama({
-    at: "upstairs", attr: "site", things: SITE,
-    still(c, r) {
-      r("#1a0f30", 0, 0, W, 94); for (let y = 0, j = 0; y < 94; y += 8, j++) { r("#150b26", 0, y + 7, W, 1); for (let x = j % 2 ? 8 : 0; x < W; x += 16) { r("#150b26", x, y, 1, 8); if ((x * 7 + j * 13) % 5 === 0) r("#21143a", x + 1, y, 15, 7); } }
-      r("#2b1a30", 0, 94, W, 26); for (let y = 94; y < 120; y += 7) { r("#1f1226", 0, y, W, 1); for (let x = y % 2 ? 10 : 34; x < W; x += 46) r("#1f1226", x, y, 1, 7); } r("#4a2c44", 0, 94, W, 1);
-      // stone arch around a dark opening
-      for (let y = 14; y < 96; y++) for (let x = 94; x < 166; x++) { const d = Math.abs(x - 130), out = y < 50 ? Math.sqrt(Math.max(0, 1296 - (50 - y) ** 2)) : 36, inn = y < 24 ? -1 : y < 50 ? Math.sqrt(729 - (50 - y) ** 2) : 27; if (d <= out && d > inn) { const k = Math.abs(Math.sin(Math.floor(y / 8) * 12.9 + (x < 130 ? 1 : 5) + Math.floor(x / 9) * 3.1) * 43758) % 1; r(y % 8 === 7 ? "#4a2c34" : k > .6 ? "#8d6468" : k > .3 ? "#7a5458" : "#6b484e", x, y); } else if (d <= inn) r("#0c0518", x, y); }
-      for (const [x, y, w, a] of [[4, 40, 5, 56], [11, 46, 5, 50], [18, 52, 4, 44]]) { poly(c, "#5a3038", [[x + 6, y], [x + 6 + w, y], [x + w, y + a], [x, y + a]]); poly(c, "#7a4548", [[x + 6, y], [x + 8, y], [x + 2, y + a], [x, y + a]]); }
-      r(C.deep, 38, 98, 30, 16); r(C.body, 39, 99, 28, 14); r(C.red, 39, 99, 28, 2); r(C.deep, 39, 105, 28, 1); r(C.lit, 49, 95, 9, 2); r(C.lit, 48, 95, 1, 4); r(C.lit, 57, 95, 1, 4); r(C.rose, 51, 104, 4, 4);
-    },
-    draw(c, t, b, ago) {
-      const sh = ago("door") < .7 ? Math.round(Math.sin(ago("door") * 46) * (1 - ago("door") / .7) * 2) : 0;
-      // a slow violet light leaks out behind the planks: the only hint of what is up here
-      c.globalAlpha = .16 + Math.sin(t * 1.1) * .06; disc(c, C.vio, 130, 62, 24); disc(c, C.rose, 130, 62, 12); c.globalAlpha = 1;
-      for (const [x, top, h] of [[105, 38, 57], [115, 28, 67], [136, 26, 69], [146, 34, 61]]) { b("#3a1b28", x + sh, top, 9, h); b("#5a2c3a", x + 1 + sh, top, 7, h); b("#6f3a46", x + 1 + sh, top, 1, h); b(C.rose, x + 4 + sh, top + 6); b(C.rose, x + 4 + sh, top + h - 8); }
-      b("#3b2a4d", 104 + sh, 48, 52, 4); b("#5b4470", 104 + sh, 48, 52, 1); b("#3b2a4d", 104 + sh, 80, 38, 4); b("#5b4470", 104 + sh, 80, 38, 1); b(C.rose, 140 + sh, 64, 3, 5); // the lower band is still short
-      // caution tape across the frame
-      const tape = (x0, y0, x1, y1) => { for (let x = x0; x < x1; x++) { const y = y0 + (y1 - y0) * (x - x0) / (x1 - x0) + Math.sin((x - x0) / (x1 - x0) * Math.PI) * 3; b(Math.floor((x + Math.round(y)) / 5) % 2 ? C.red : C.pale, x, y, 1, 5); } }; tape(95, 40, 165, 60); tape(95, 76, 165, 66);
-      if (away()) { b(C.rose, 129, 50, 1, 5); b("#6b3a40", 99, 55, 62, 23); b(C.pale, 100, 56, 60, 21); c.fillStyle = C.mid; c.font = '500 8px "Pixelify Sans", monospace'; c.textAlign = "center"; c.fillText("Under", 130, 65); c.fillText("construction", 130, 73); }
-      // lantern
-      const f = 1 + Math.sin(t * 9) * .08 + (ago("lantern") < 1.5 ? Math.sin(ago("lantern") * 30) * .25 : 0); for (const [r, a] of [[30, .06], [21, .09], [12, .16]]) { c.globalAlpha = a; disc(c, "#f0b06a", 176, 82, Math.max(1, Math.round(r * f))); } c.globalAlpha = 1; b(C.steel, 172, 72, 9, 2); b(C.steel, 175, 68, 3, 4); b("#f0b06a", 173, 74, 7, 14); b(C.ink, 175, 79 - Math.round(f * 2), 3, 7); b(C.steel, 172, 74, 1, 14); b(C.steel, 180, 74, 1, 14); b(C.steel, 171, 88, 11, 3);
-      for (let i = 0; i < 12; i++) { c.globalAlpha = .35; b(C.pale, (i * 31 + t * 3) % W, (i * 17 + Math.sin(t * .4 + i) * 6 + t * 1.5) % 92); } c.globalAlpha = 1; // dust
-    }
-  });
+  const sign = $("#upstairs-note"), works = $("#works"), at = {}; let line = 0, clock = 0, then = 0, shown = 0;
+  const lying = Object.entries(SITE).filter(([, p]) => p.draw).map(([id, p]) => { const cv = works.querySelector(`[data-site="${id}"] canvas`); cv.width = p.w; cv.height = p.h; return { id, p, c: cv.getContext("2d") }; });
+  const lay = () => { for (const { id, p, c } of lying) { c.clearRect(0, 0, p.w, p.h); p.draw((col, x, y, w = 1, h = 1) => rect(c, col, x, y, w, h), clock, at[id] == null || HG.calm ? 99 : clock - at[id], c); } };
+  lay(); if (!HG.calm) requestAnimationFrame(function frame(now) { requestAnimationFrame(frame); const dt = Math.min((now - then) / 1000, .1); then = now; if (HG.nav.at !== "upstairs" || HG.inGame() || document.hidden) return; clock += dt; if (now - shown > 40) { shown = now; lay(); } });
   function tapSite(id) {
-    const p = SITE.find(p => p.id === id); landing.tapped(id); HG.audio.play(p.sfx);
-    if (id === "door") { sign.textContent = "It rattles, but it stays shut. This door is under construction."; if (!away()) HG.aurora.tell(WOBBLY[line++ % WOBBLY.length], "fix"); return; }
-    sign.textContent = p.note; if (!away()) HG.aurora.tell(p.say, "fix");
+    const p = SITE[id]; at[id] = clock; HG.audio.play(p.sfx); if (id === "door") HG.anims.rattle(works.querySelector("canvas"));
+    if (away()) { sign.textContent = p.note; return; } // with her turned off, a line under the title says it instead
+    sign.textContent = ""; HG.aurora.tell(id === "door" ? WOBBLY[line++ % WOBBLY.length] : p.say, "fix");
   }
-  addEventListener("hg-view", () => { note.hidden = true; caption.textContent = tagLine; sign.textContent = dim; if (HG.nav.at !== "garage") radio = true; tune(); });
+  addEventListener("hg-view", () => { note.hidden = true; caption.textContent = tagLine; sign.textContent = ""; if (HG.nav.at !== "garage") radio = true; tune(); });
   for (const e of ["hg-game", "hg-settings"]) addEventListener(e, () => { if (e === "hg-settings" && !away()) note.hidden = true; tune(); });
   const boots = () => { $("#garage-boots").hidden = !HG.aurora.under; }; addEventListener("hg-sleep", boots); addEventListener("hg-view", boots);
   $('[data-door="garage"]').addEventListener("pointerenter", () => HG.audio.prepare("garage"));
   HG.garage = { tap: tapPart, get state() { return { radio, note: !note.hidden, caption: caption.textContent, fixing: HG.aurora.fixing, under: HG.aurora.under }; } };
-  HG.upstairs = { tap: tapSite, get state() { return { caption: sign.textContent }; } };
+  HG.upstairs = { tap: tapSite, get state() { return { note: sign.textContent }; } };
   tune(); boots();
 })();
